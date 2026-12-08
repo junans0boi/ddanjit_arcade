@@ -134,7 +134,8 @@ export function SalaryClock() {
           onSave={(next) => {
             store(JSON.stringify(next));
             setEditing(false);
-            track("start", "salary");
+            // 값을 고칠 때는 다시 세지 않는다.
+            if (!input) track("start", "salary");
           }}
         />
         {input && (
