@@ -146,8 +146,11 @@ export function BossKey() {
     <dialog
       ref={dialogRef}
       aria-label="표"
-      // Android 뒤로 가기처럼 브라우저가 직접 닫은 경우
-      onClose={() => setOpen(false)}
+      // Android 뒤로 가기처럼 브라우저가 직접 닫은 경우. close 이벤트는 늦게 오므로,
+      // 그사이 다시 열렸으면 무시한다.
+      onClose={(event) => {
+        if (!event.currentTarget.open) setOpen(false);
+      }}
       className="m-0 h-dvh max-h-none w-screen max-w-none select-none overflow-auto overscroll-contain border-0 bg-[#f1f1f1] p-0 text-[#2b2b2b] outline-none [color-scheme:light]"
     >
       {open && <BossScreen />}
