@@ -15,3 +15,12 @@ export function indexAt(rotation: number, count: number): number {
   const angle = (((-rotation % 360) + 360) % 360) / 360;
   return Math.floor(angle * count) % count;
 }
+
+/**
+ * 칸 가운데 각도(angle)가 회전 후 원판 왼쪽 절반에 오면 true.
+ * 그 칸의 글자는 뒤집어 그려야 위아래가 바로 보인다.
+ */
+export function labelFlipped(angle: number, rotation: number): boolean {
+  const onScreen = (((angle + rotation) % 360) + 360) % 360;
+  return onScreen > 180;
+}

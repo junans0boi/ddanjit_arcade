@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { rotationFor } from "@/lib/ladder/wheel";
+import { labelFlipped, rotationFor } from "@/lib/ladder/wheel";
 
 const point = (angle: number, radius: number) => {
   const rad = (angle * Math.PI) / 180;
@@ -67,6 +67,8 @@ export function Wheel({
             const mid = (i + 0.5) * step;
             // 첫 칸과 마지막 칸이 같은 색으로 붙지 않게 한다.
             const fill = FILLS[count % 3 === 1 && i === count - 1 ? 1 : i % 3];
+            // 멈췄을 때 왼쪽 절반에 오는 칸은 글자를 바깥에서 안쪽으로 읽히게 뒤집는다.
+            const flipped = labelFlipped(mid, view.rotation);
             return (
               <g key={i}>
                 {count > 1 && (
@@ -78,8 +80,8 @@ export function Wheel({
                   />
                 )}
                 <text
-                  transform={`rotate(${mid - 90}) translate(94 0)`}
-                  textAnchor="end"
+                  transform={flipped ? `rotate(${mid + 90}) translate(-94 0)` : `rotate(${mid - 90}) translate(94 0)`}
+                  textAnchor={flipped ? "start" : "end"}
                   dominantBaseline="central"
                   fontSize={size}
                   fill="var(--text-primary)"
