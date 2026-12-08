@@ -151,7 +151,16 @@ const SCIENCE = `
 적도 해류 조류 기압 습도 강수량 광합성 산호 석탄 석유 천연가스 발전소 배터리 반도체 회로 안테나 레이더 로봇 인공지능
 `;
 
-export const WORDS: readonly string[] = [FOOD, NATURE_LIFE, PLACE_TIME, THINGS, PEOPLE, IDEAS, SCIENCE]
+// 흔한 끝 글자(격, 임, 택, 곤 등) 뒤를 이어 주는 말
+const LINKS = `
+격려 격차 격언 격식 험담 밭고랑 밭일 끼니 임금 임무 임시 임원 쪽지 쪽파 촌수 촌장 객실 객석 움막 덕담
+덕분 택시 택배 틀니 닥나무 브로치 찌개 빛깔 못질 둥지 컨테이너 둑길 패배 패션 첩첩산중 팬클럽 쟁반 쟁기 억새 억양
+익살 곤충 곤란 셈법 잎사귀 잎새 퀴즈 갓길 갱도 묵념 엉덩이 엉겅퀴 몽당연필 앙금 궐기 탈의실 탈출 맥박 맥락 턱걸이
+턱받이 페달 페인트 텔레비전 뚝배기 와이셔츠 핀셋 곳간 탑승 컵라면 컵받침 퍼즐 폐품 폐막 촉감 촉각 먹구름 먹이 뇌파 웅덩이
+웅변 척추 끝자락 획순 획득 득점 징검다리 흡수
+`;
+
+export const WORDS: readonly string[] = [FOOD, NATURE_LIFE, PLACE_TIME, THINGS, PEOPLE, IDEAS, SCIENCE, LINKS]
   .join(" ")
   .split(/\s+/)
   .filter((word) => word.length >= 2);

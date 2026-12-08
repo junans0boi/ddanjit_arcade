@@ -69,7 +69,14 @@ describe("play", () => {
   });
 
   it("컴퓨터가 이을 말이 없으면 이긴다", () => {
-    expect(play(dict, start, "과학", first).state.outcome).toBe("win");
+    const later: GameState = { turns: [{ by: "me", word: "마늘" }, ...start.turns], outcome: null };
+    expect(play(dict, later, "과학", first).state.outcome).toBe("win");
+  });
+
+  it("첫 답으로는 판을 끝낼 수 없다", () => {
+    const result = play(dict, start, "과학", first);
+    expect(result.rejection).toBe("first");
+    expect(result.state).toBe(start);
   });
 
   it("끝난 판에는 더 낼 수 없다", () => {

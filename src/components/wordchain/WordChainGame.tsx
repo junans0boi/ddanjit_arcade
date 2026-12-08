@@ -28,6 +28,7 @@ const REJECTIONS: Record<Rejection, string> = {
   start: "앞 단어의 끝 글자로 시작해야 해요.",
   used: "이번 판에서 이미 나온 단어예요.",
   unknown: "이 게임의 단어 목록에 없는 말이에요. 다른 말을 써 보세요.",
+  first: "첫 답에는 뒤를 이을 수 없는 말을 낼 수 없어요.",
 };
 
 const HEADLINES: Record<Outcome, string> = {
