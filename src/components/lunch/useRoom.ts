@@ -38,6 +38,7 @@ export function useRoom(roomId: string): Room {
   const request = useCallback(
     async (path: string, method: string, body?: unknown) => {
       const order = ++sent.current;
+      const sentKey = loadKey(roomId);
       const next = await callApi<RoomView | undefined>(`/${encodeURIComponent(roomId)}${path}`, {
         method,
         roomId,
@@ -50,7 +51,8 @@ export function useRoom(roomId: string): Room {
         setGone("방을 삭제했어요.");
         return;
       }
-      if (!next.isHost && loadKey(roomId)) {
+      // 요청 뒤에 새로 저장한 키는 이 응답으로 판단하지 않는다.
+      if (!next.isHost && sentKey && sentKey === loadKey(roomId)) {
         forgetKey(roomId);
         setError("관리 링크가 맞지 않아 참가자로 들어왔어요.");
       }
