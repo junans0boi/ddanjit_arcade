@@ -35,7 +35,7 @@ export function continuations(dict: Dictionary, previous: string, used: Readonly
   );
 }
 
-export type Rejection = "shape" | "start" | "used" | "unknown";
+export type Rejection = "shape" | "start" | "used" | "unknown" | "first";
 
 /** 낼 수 있으면 null */
 export function judge(
@@ -110,6 +110,10 @@ export function play(
   if (rejection) return { state, rejection };
 
   const turns: Turn[] = [...state.turns, { by: "me", word }];
+  // 첫 답으로 판을 끝낼 수는 없다.
+  if (myWordCount(turns) === 1 && continuations(dict, word, usedWords(turns)).length === 0) {
+    return { state, rejection: "first" };
+  }
   const reply = computerMove(dict, word, usedWords(turns), random);
   if (reply === null) return { state: { turns, outcome: "win" }, rejection: null };
   return { state: { turns: [...turns, { by: "computer", word: reply }], outcome: null }, rejection: null };
