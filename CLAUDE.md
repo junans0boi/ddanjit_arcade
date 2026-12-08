@@ -9,7 +9,7 @@
 - `src/components/` 공통 UI
 - `src/lib/` 순수 로직. 테스트는 같은 폴더에 `*.test.ts`
 - `src/content/` 문제·제시어·문장 정적 데이터 (직접 작성한 것만)
-- `docs/` 결정 기록, 기능별 스펙
+- `docs/` 결정 기록(`decisions.md`), 기능별 스펙, 작업 지도, 공통 모듈 사용법(`modules.md`)
 
 ## 확인
 - `npm run check` (린트, 타입, 테스트, 빌드)
