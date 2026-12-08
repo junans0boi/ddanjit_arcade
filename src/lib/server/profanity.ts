@@ -38,9 +38,13 @@ function hits(text: string): boolean {
 
 export function containsProfanity(text: string): boolean {
   if (text.includes("🖕")) return true;
-  const letters = fold(text).replace(/[^\p{L}\p{N}]/gu, "");
+  const folded = fold(text);
+  // 붙여 쓴 전체로 "씨 발" 같은 띄어 쓰기 우회를 잡고, 낱말마다 따로 보면서
+  // "시발 점심"처럼 허용어(시발점)가 띄어쓰기를 넘어 만들어지는 경우를 잡는다.
+  const joined = folded.replace(/[^\p{L}\p{N}]/gu, "");
+  const tokens = folded.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
   // "씨1발"처럼 숫자를 끼운 경우도 본다.
-  return hits(letters) || hits(letters.replace(/\p{N}/gu, ""));
+  return [joined, ...tokens].some((part) => hits(part) || hits(part.replace(/\p{N}/gu, "")));
 }
 
 /** 하나라도 걸리면 400. 저장하기 전에 부른다. */
