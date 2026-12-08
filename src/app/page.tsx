@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AdSlot } from "@/components/AdSlot";
+import { BossSettings } from "@/components/portal/BossSettings";
 import { GameList } from "@/components/portal/GameList";
 import { TodayQuiz } from "@/components/portal/TodayQuiz";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
@@ -15,6 +16,7 @@ export default function Home() {
       </header>
       <TodayQuiz />
       <GameList />
+      <BossSettings />
       <AdSlot />
     </main>
   );
