@@ -99,16 +99,16 @@
 ## 📸 스크린샷
 
 <p align="center">
-  <img src="docs/readme/home.jpg" width="200" alt="포털 홈">
-  <img src="docs/readme/liar.jpg" width="200" alt="라이어게임: 누르고 있는 동안 제시어 보기">
-  <img src="docs/readme/typing.jpg" width="200" alt="타자 결과: 분당 524타">
-  <img src="docs/readme/wordchain.jpg" width="200" alt="끝말잇기 승리">
+  <img src="docs/readme/home.jpg" width="24%" alt="포털 홈">
+  <img src="docs/readme/liar.jpg" width="24%" alt="라이어게임: 누르고 있는 동안 제시어 보기">
+  <img src="docs/readme/typing.jpg" width="24%" alt="타자 결과: 분당 524타">
+  <img src="docs/readme/wordchain.jpg" width="24%" alt="끝말잇기 승리">
 </p>
 <p align="center">
-  <img src="docs/readme/players.jpg" width="200" alt="선수 이름 맞추기: 힌트 1개 열림">
-  <img src="docs/readme/salary.jpg" width="200" alt="월급 시계 결과 카드">
-  <img src="docs/readme/ladder.jpg" width="200" alt="사다리 도구의 룰렛 방식">
-  <img src="docs/readme/boss-sheet.jpg" width="200" alt="보스 화면: 아주 지루한 표">
+  <img src="docs/readme/players.jpg" width="24%" alt="선수 이름 맞추기: 힌트 1개 열림">
+  <img src="docs/readme/salary.jpg" width="24%" alt="월급 시계 결과 카드">
+  <img src="docs/readme/ladder.jpg" width="24%" alt="사다리 도구의 룰렛 방식">
+  <img src="docs/readme/boss-sheet.jpg" width="24%" alt="보스 화면: 아주 지루한 표">
 </p>
 
 <sub>모바일 크기(390×844), 프로덕션 빌드. 마지막 건 버그가 아닙니다. 기능입니다.</sub>

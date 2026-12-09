@@ -99,16 +99,16 @@ Every game has a rules page at `/<game>/rules`. The portal home (`/`) groups the
 ## 📸 Screenshots
 
 <p align="center">
-  <img src="docs/readme/home.jpg" width="200" alt="Portal home">
-  <img src="docs/readme/liar.jpg" width="200" alt="Liar game: hold to reveal the word card">
-  <img src="docs/readme/typing.jpg" width="200" alt="Typing test result: 524 strokes per minute">
-  <img src="docs/readme/wordchain.jpg" width="200" alt="Word chain: you win">
+  <img src="docs/readme/home.jpg" width="24%" alt="Portal home">
+  <img src="docs/readme/liar.jpg" width="24%" alt="Liar game: hold to reveal the word card">
+  <img src="docs/readme/typing.jpg" width="24%" alt="Typing test result: 524 strokes per minute">
+  <img src="docs/readme/wordchain.jpg" width="24%" alt="Word chain: you win">
 </p>
 <p align="center">
-  <img src="docs/readme/players.jpg" width="200" alt="Guess the player: first hint opened">
-  <img src="docs/readme/salary.jpg" width="200" alt="Salary clock result card">
-  <img src="docs/readme/ladder.jpg" width="200" alt="Roulette mode of the ladder tool">
-  <img src="docs/readme/boss-sheet.jpg" width="200" alt="The boss screen: a very boring spreadsheet">
+  <img src="docs/readme/players.jpg" width="24%" alt="Guess the player: first hint opened">
+  <img src="docs/readme/salary.jpg" width="24%" alt="Salary clock result card">
+  <img src="docs/readme/ladder.jpg" width="24%" alt="Roulette mode of the ladder tool">
+  <img src="docs/readme/boss-sheet.jpg" width="24%" alt="The boss screen: a very boring spreadsheet">
 </p>
 
 <sub>Mobile viewport (390×844), production build. That last one isn't a bug. That's the feature.</sub>
