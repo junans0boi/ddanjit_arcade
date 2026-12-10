@@ -5,6 +5,7 @@ import { AdSlot } from "@/components/AdSlot";
 import { CopyButton } from "@/components/CopyButton";
 import { LadderBoard } from "@/components/ladder/LadderBoard";
 import { RouletteDraw } from "@/components/ladder/RouletteDraw";
+import { finishGame } from "@/components/quest/questStore";
 import { track } from "@/lib/analytics/track";
 import {
   buildLadder,
@@ -117,13 +118,13 @@ function Play({ game, onRestart, onEdit }: { game: Game; onRestart: () => void; 
 
   const finishRoulette = useCallback((picked: string[]) => {
     setWinners(picked);
-    track("complete", "ladder");
+    finishGame("ladder");
   }, []);
 
   function open(indexes: number[]) {
     const next = [...new Set([...opened, ...indexes])];
     setOpened(next);
-    if (next.length === names.length && opened.length < names.length) track("complete", "ladder");
+    if (next.length === names.length && opened.length < names.length) finishGame("ladder");
   }
 
   const done = game.mode === "ladder" ? opened.length === names.length : winners !== null;

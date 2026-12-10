@@ -6,6 +6,7 @@ import { CardScreen } from "@/components/liar/CardScreen";
 import { DiscussScreen } from "@/components/liar/DiscussScreen";
 import { RevealScreen } from "@/components/liar/RevealScreen";
 import { SetupScreen } from "@/components/liar/SetupScreen";
+import { finishGame } from "@/components/quest/questStore";
 import { CATEGORIES } from "@/content/liar/words";
 import { track } from "@/lib/analytics/track";
 import { deal, playerNames, type Round, type Settings } from "@/lib/liar/game";
@@ -82,7 +83,7 @@ function Play() {
           names={names}
           round={game.round}
           reversal={settings.reversal}
-          onComplete={() => track("complete", "liar")}
+          onComplete={() => finishGame("liar")}
           onAgain={start}
           onSetup={() => setPhase("setup")}
         />

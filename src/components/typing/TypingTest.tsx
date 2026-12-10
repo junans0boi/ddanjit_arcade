@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { AdSlot } from "@/components/AdSlot";
 import { ShareActions } from "@/components/ShareActions";
+import { finishGame } from "@/components/quest/questStore";
 import { SENTENCES } from "@/content/typing/sentences";
 import { track } from "@/lib/analytics/track";
 import {
@@ -83,7 +84,7 @@ export function TypingTest() {
       setTyped("");
       setNotice("");
     });
-    if (done.length === round.length) track("complete", "typing");
+    if (done.length === round.length) finishGame("typing", { best: scoreAttempts(done).cpm });
     else box.current?.focus();
   }
 

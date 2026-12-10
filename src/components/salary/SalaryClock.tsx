@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AdSlot } from "@/components/AdSlot";
 import { ShareActions } from "@/components/ShareActions";
+import { finishGame } from "@/components/quest/questStore";
 import { useStoredValue } from "@/components/salary/useStoredValue";
 import { track } from "@/lib/analytics/track";
 import {
@@ -180,7 +181,7 @@ export function SalaryClock() {
         onEdit={() => setEditing(true)}
         onCard={(earned) => {
           setSnapshot(earned);
-          track("complete", "salary");
+          finishGame("salary");
         }}
       />
     );

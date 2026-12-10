@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { CopyButton } from "@/components/CopyButton";
 import { Wheel } from "@/components/ladder/Wheel";
 import { useRoom } from "@/components/lunch/useRoom";
-import { track } from "@/lib/analytics/track";
+import { finishGame } from "@/components/quest/questStore";
 import { loadKey } from "@/lib/lunch/client";
 import {
   MENU_MAX_LENGTH,
@@ -79,7 +79,7 @@ export function LunchRoom({ roomId }: { roomId: string }) {
   async function startSpin() {
     setCooling(true);
     if (await act("/spin", "POST")) {
-      track("complete", "lunch");
+      finishGame("lunch");
       setTimeout(() => setCooling(false), SPIN_COOLDOWN_MS);
     } else {
       setCooling(false);

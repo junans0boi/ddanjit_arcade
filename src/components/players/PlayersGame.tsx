@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AdSlot } from "@/components/AdSlot";
 import { ShareActions } from "@/components/ShareActions";
+import { finishGame } from "@/components/quest/questStore";
 import { AS_OF, PLAYERS } from "@/content/players/players";
 import { track } from "@/lib/analytics/track";
 import {
@@ -51,7 +52,7 @@ export function PlayersGame() {
 
   function advance(next: Round) {
     setRound(next);
-    if (isOver(next)) track("complete", "players");
+    if (isOver(next)) finishGame("players", { add: isSolved(next) ? 1 : 0 });
   }
 
   function submit(event: React.FormEvent) {

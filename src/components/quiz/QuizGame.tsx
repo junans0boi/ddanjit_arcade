@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { AdSlot } from "@/components/AdSlot";
+import { finishGame } from "@/components/quest/questStore";
 import { useKstDate } from "@/components/quiz/useKstDate";
 import { useStoredValue } from "@/components/salary/useStoredValue";
 import { ShareActions } from "@/components/ShareActions";
@@ -153,7 +154,7 @@ export function QuizGame() {
     const guesses = { ...progress.guesses, [kind]: [...progress.guesses[kind], guess] };
     store(JSON.stringify({ date: progress.date, guesses }));
     if (first) track("start", "quiz");
-    if (KINDS.every((k) => statusOf(puzzles[k], guesses[k]) !== "playing")) track("complete", "quiz");
+    if (KINDS.every((k) => statusOf(puzzles[k], guesses[k]) !== "playing")) finishGame("quiz");
   }
 
   return (

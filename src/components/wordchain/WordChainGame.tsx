@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AdSlot } from "@/components/AdSlot";
 import { ShareActions } from "@/components/ShareActions";
+import { finishGame } from "@/components/quest/questStore";
 import { WORDS } from "@/content/wordchain/words";
 import { track } from "@/lib/analytics/track";
 import { startSyllables } from "@/lib/wordchain/dueum";
@@ -50,7 +51,7 @@ export function WordChainGame() {
   function finish(next: GameState & { outcome: Outcome }) {
     setGame(next);
     setWins(recordResult(next.outcome === "win", () => window.localStorage));
-    track("complete", "wordchain");
+    finishGame("wordchain");
   }
 
   function resetTimer() {

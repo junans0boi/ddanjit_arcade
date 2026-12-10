@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Gasoek_One } from "next/font/google";
 import { BossKey } from "@/components/boss/BossKey";
 import { PageViewTracker } from "@/components/PageViewTracker";
+import { Celebration } from "@/components/quest/Celebration";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <SiteFooter />
         <PageViewTracker />
+        <Celebration />
         <BossKey />
       </body>
     </html>
