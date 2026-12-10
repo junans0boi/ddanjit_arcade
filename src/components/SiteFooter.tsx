@@ -16,8 +16,12 @@ export function SiteFooter() {
   const pathname = usePathname();
   if (pathname.endsWith("/play")) return null;
 
+  const wide = pathname === "/";
+
   return (
-    <footer className="mx-auto mt-12 w-full max-w-xl border-t border-border px-5 py-8 text-xs text-text-muted">
+    <footer
+      className={`mx-auto mt-12 w-full max-w-xl border-t border-border px-5 py-8 text-xs text-text-muted ${wide ? "lg:max-w-6xl lg:px-12" : ""}`}
+    >
       <nav aria-label="사이트 정보">
         <ul className="flex flex-wrap gap-x-4">
           {LINKS.map(([href, label]) => (

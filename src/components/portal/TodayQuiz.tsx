@@ -19,28 +19,33 @@ export function TodayQuiz() {
     () => null,
   );
   const quiz = GAMES.find((game) => game.slug === "quiz");
-  if (!quiz) return null;
+  // 열리기 전에는 목록에 "준비 중"으로만 보인다.
+  if (!quiz?.open) return null;
 
   const [, month, day] = today?.split("-") ?? [];
 
   return (
-    <section aria-labelledby="today-quiz" className="card flex flex-col gap-2">
-      <h2 id="today-quiz" className="text-lg font-extrabold">
-        오늘의 문제
-        {today && (
-          <time dateTime={today} className="ml-2 text-sm font-normal text-text-muted">
-            {Number(month)}월 {Number(day)}일
-          </time>
-        )}
-      </h2>
-      <p className="text-sm text-text-muted">초성 하나, 속담 하나. 한국 시간 자정마다 새 문제로 바뀝니다.</p>
-      {quiz.open ? (
-        <Link href={quiz.href} className="btn-primary flex items-center justify-center">
-          오늘의 문제 풀기
-        </Link>
-      ) : (
-        <p className="text-sm font-bold">준비 중</p>
-      )}
+    <section
+      aria-labelledby="today-quiz"
+      className="card flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:p-[22px]"
+    >
+      <div>
+        <p className="mb-2 text-sm font-extrabold text-accent">
+          오늘의 문제
+          {today && (
+            <time dateTime={today} className="ml-1.5">
+              {Number(month)}월 {Number(day)}일
+            </time>
+          )}
+        </p>
+        <h2 id="today-quiz" className="mb-2 font-display text-[26px] leading-tight">
+          초성 보고 속담 맞히기
+        </h2>
+        <p className="text-[13px] text-text-muted">하루 한 번, 기회는 5번. 한국 시간 자정에 새 문제로 바뀝니다.</p>
+      </div>
+      <Link href={quiz.href} className="btn-primary flex items-center justify-center lg:w-44 lg:shrink-0">
+        도전하기
+      </Link>
     </section>
   );
 }
