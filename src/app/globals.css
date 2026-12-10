@@ -1,30 +1,20 @@
 @import "tailwindcss";
 
-/* 보스 키 화면과 어울리도록 담백한 글 중심 화면. 시스템 설정에 따라 밝게/어둡게. */
+/* C안 "도장판": 연보라 바탕, 보라 강조, 도장 빨강·주황·초록. 밝은 화면 하나만 쓴다. */
 :root {
-  --bg: #fafafa;
+  --bg: #f3f1ff;
   --surface: #ffffff;
-  --accent: #3b5bdb;
+  --accent: #5b3df5;
   --accent-text: #ffffff;
-  --text-primary: #1b1b1f;
-  --text-muted: #62626b;
-  --danger: #c92a2a;
-  --success: #2b8a3e;
-  --border: #dcdce1;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #111114;
-    --surface: #1b1b20;
-    --accent: #91a7ff;
-    --accent-text: #11142a;
-    --text-primary: #f1f1f4;
-    --text-muted: #a0a0aa;
-    --danger: #ff8787;
-    --success: #69db7c;
-    --border: #303038;
-  }
+  --text-primary: #1c1b2e;
+  --text-muted: #5d5a78;
+  --danger: #d63a28;
+  --success: #12865a;
+  --border: #dcd8f0;
+  --stamp: #ff6b57;
+  --gold: #ffb930;
+  --mint: #1fb57a;
+  --lilac: #8d7cf0;
 }
 
 @theme inline {
@@ -37,18 +27,27 @@
   --color-danger: var(--danger);
   --color-success: var(--success);
   --color-border: var(--border);
+  --color-stamp: var(--stamp);
+  --color-gold: var(--gold);
+  --color-mint: var(--mint);
+  --color-lilac: var(--lilac);
+  --font-display: var(--font-gasoek), system-ui, sans-serif;
 }
 
 @utility btn-primary {
   min-height: 3.5rem;
   width: 100%;
-  border-radius: 0.5rem;
+  border-radius: 0.875rem;
   background: var(--accent);
   color: var(--accent-text);
   padding: 0.75rem 1rem;
   font-size: 1.125rem;
   font-weight: 800;
   cursor: pointer;
+  transition: transform 0.1s;
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
   &:disabled {
     opacity: 0.5;
     cursor: default;
@@ -58,7 +57,7 @@
 @utility btn-secondary {
   min-height: 3rem;
   width: 100%;
-  border-radius: 0.5rem;
+  border-radius: 0.875rem;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text-primary);
@@ -73,16 +72,16 @@
 }
 
 @utility card {
-  border-radius: 0.75rem;
-  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  border: 1px solid #ebe8f8;
   background: var(--surface);
-  padding: 1rem;
+  padding: 1.125rem;
 }
 
 @utility field {
   min-height: 3rem;
   width: 100%;
-  border-radius: 0.5rem;
+  border-radius: 0.75rem;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text-primary);
@@ -100,4 +99,63 @@ body {
   font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   word-break: keep-all;
   overflow-wrap: anywhere;
+}
+
+/* 도장이 "쾅" 찍히는 연출 */
+@keyframes stamp-thud {
+  from {
+    transform: scale(2.2) rotate(-30deg);
+    opacity: 0;
+  }
+}
+
+@keyframes stamp-big {
+  from {
+    transform: scale(3) rotate(-40deg);
+    opacity: 0;
+  }
+}
+
+@keyframes pop-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+@utility stamp {
+  display: grid;
+  place-items: center;
+  border-radius: 9999px;
+  background: var(--stamp);
+  color: #fff;
+  /* 작은 글씨라 제목 글꼴 대신 기기 글꼴 굵게 */
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  transform: rotate(-12deg);
+  box-shadow:
+    inset 0 0 0 3px #fff,
+    0 0 0 2px var(--stamp);
+}
+
+@utility animate-thud {
+  animation: stamp-thud 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+@utility animate-stamp-big {
+  animation: stamp-big 0.55s 0.15s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+@utility animate-pop-up {
+  animation: pop-up 0.3s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
