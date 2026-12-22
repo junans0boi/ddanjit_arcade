@@ -16,7 +16,7 @@ const DDL = `
 `;
 
 /** 회사와 통신사는 여러 사람이 IP 하나를 쓴다. 한 사람이 집계를 크게 흔드는 것만 막는다. */
-export const DAILY_VOTES_PER_IP = 500;
+export const DAILY_VOTES_PER_IP = 100;
 
 export interface ServerOptions {
   db?: Db;

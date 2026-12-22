@@ -13,7 +13,7 @@ const vote = (db: Db, body: unknown, now = before) =>
   apiHandler((request) => postVote(request, { db, now }))(
     new Request("http://localhost/api/nunchi", {
       method: "POST",
-      headers: { "x-real-ip": "203.0.113.7" },
+      headers: { "content-type": "application/json", "x-real-ip": "203.0.113.7" },
       body: JSON.stringify(body),
     }),
     undefined,

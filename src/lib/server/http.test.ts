@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test, vi } from "vitest";
 import { ApiError, apiHandler, json, readJsonObject } from "./http.ts";
 
-const post = (body: string) => new Request("http://localhost/api", { method: "POST", body });
+const headers = { "Content-Type": "application/json" };
+const post = (body: string) => new Request("http://localhost/api", { method: "POST", headers, body });
 const echo = apiHandler(async (request) => json(await readJsonObject(request, 20)));
 
 test("정상 본문", async () => {
@@ -25,8 +26,15 @@ test("content-length 없이 흘려 보내도 413", async () => {
       controller.close();
     },
   });
-  const request = new Request("http://localhost/api", { method: "POST", body, duplex: "half" } as RequestInit);
+  const request = new Request("http://localhost/api", { method: "POST", headers, body, duplex: "half" } as RequestInit);
   assert.equal((await echo(request, undefined)).status, 413);
+});
+
+test("application/json이 아니면 415: 다른 사이트의 단순 요청을 막는다", async () => {
+  for (const type of ["text/plain", "application/x-www-form-urlencoded"]) {
+    const request = new Request("http://localhost/api", { method: "POST", headers: { "Content-Type": type }, body: "{}" });
+    assert.equal((await echo(request, undefined)).status, 415);
+  }
 });
 
 test("JSON이 아니거나 객체가 아니면 400", async () => {
