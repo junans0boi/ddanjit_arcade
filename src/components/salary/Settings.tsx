@@ -80,7 +80,7 @@ export function Settings({
         </span>
         <span className="text-sm font-normal text-muted">통장에 들어오는 금액을 넣으면 가장 실감 나요.</span>
       </label>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid gap-3 min-[360px]:grid-cols-2">
         <label className="flex min-w-0 flex-col gap-1 font-bold">
           출근
           <input className="field" type="time" value={start} onChange={(event) => setStart(event.target.value)} />

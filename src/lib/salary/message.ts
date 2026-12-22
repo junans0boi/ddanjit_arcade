@@ -37,7 +37,7 @@ export function shareOf(earnings: Earnings, withAmount: boolean): { text: string
   const status = {
     off: { title: "오늘은 쉬는 날", line: "시계도 같이 쉬는 중이에요" },
     before: { title: "출근 전", line: `출근까지 ${roughly(earnings.secondsLeft)}, 아직 내 시간이에요` },
-    working: { title: `퇴근까지 ${roughly(earnings.secondsLeft)}`, line: `오늘 근무 ${percent}% 지나는 중` },
+    working: { title: `퇴근까지 ${roughly(earnings.secondsLeft)}`, line: `오늘 근무 ${percent}% 완료` },
     done: { title: "오늘 근무 끝", line: "지금부터 하는 회사 생각은 무급이에요" },
   }[earnings.phase];
   const amount = withAmount ? `오늘 번 돈 ${formatWon(earnings.earned)}` : null;
@@ -46,7 +46,8 @@ export function shareOf(earnings: Earnings, withAmount: boolean): { text: string
     text: ["[딴짓오락실] 월급 시계", amount, status.title, status.line].filter(Boolean).join("\n"),
     card: {
       eyebrow: "월급 시계",
-      title: withAmount ? formatWon(earnings.earned) : status.title,
+      // 시간 한가운데에서 줄이 바뀌지 않게 한다.
+      title: withAmount ? formatWon(earnings.earned) : status.title.replace("까지 ", "까지\n"),
       score: withAmount ? status.title : status.line,
     },
   };

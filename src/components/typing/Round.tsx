@@ -101,7 +101,7 @@ export function Round({ challenge, onFinish }: { challenge: number | null; onFin
     }
     setNotice(
       [...next].length >= [...target].length && !isComposing
-        ? "틀린 글자가 있어요. 고치거나 Enter로 그냥 넘겨요."
+        ? "틀린 글자가 있어요. 고치거나 아래 버튼으로 넘겨요."
         : "",
     );
   }

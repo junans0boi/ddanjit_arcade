@@ -31,7 +31,7 @@ export function Items({ earned, choice, onChange }: { earned: number; choice: Ch
               onClick={() => setDraft(String(price))}
               className="-my-1.5 min-h-11 cursor-pointer text-left text-sm text-muted underline underline-offset-4"
             >
-              한 {unit}에 {price.toLocaleString("ko-KR")}원으로 가정, 바꾸기
+              한 {unit}에 {price.toLocaleString("ko-KR")}원 · 바꾸기
             </button>
           ) : (
             <span className="flex items-center gap-2">
