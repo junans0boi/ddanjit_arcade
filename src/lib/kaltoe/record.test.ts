@@ -4,8 +4,10 @@ import { puzzleFor } from "./daily.ts";
 import { advance, EMPTY_DAY, EMPTY_STORE, parseStore, replay, retry, undo, withDay } from "./record.ts";
 import type { DayRecord } from "./record.ts";
 import { dangerNext, type Move, MOVES, type Puzzle, startOf, targetOf } from "./puzzle.ts";
+import { solve } from "./solve.ts";
 
-const { puzzle, best, bestMoves } = puzzleFor("2026-12-28");
+const { puzzle, best } = puzzleFor("2026-12-28");
+const bestMoves = solve(puzzle)?.moves ?? [];
 const play = (day: DayRecord, moves: readonly Move[]) => moves.reduce((d, move) => advance(puzzle, d, move).day, day);
 
 /** 안전하게 걷다가 처음으로 들킬 수 있는 곳에서 들킨다. */

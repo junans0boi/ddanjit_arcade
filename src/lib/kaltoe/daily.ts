@@ -1,6 +1,6 @@
 import { addDays, daysBetween, weekdayOf } from "../time.ts";
 import { layOut } from "./layout.ts";
-import type { Move, Puzzle } from "./puzzle.ts";
+import type { Puzzle } from "./puzzle.ts";
 import { SEEDS } from "./seeds.ts";
 import { solve } from "./solve.ts";
 
@@ -14,9 +14,8 @@ export interface Daily {
   /** 1호부터. 1호보다 앞선 날은 0 이하이고 화면에서는 "연습 판"이라 부른다. */
   no: number;
   puzzle: Puzzle;
-  /** 최단 걸음과 그 길 */
+  /** 최단 걸음 */
   best: number;
-  bestMoves: readonly Move[];
 }
 
 export const numberOf = (date: string): number => daysBetween(FIRST_DATE, date) + 1;
@@ -34,7 +33,7 @@ export function puzzleFor(date: string): Daily {
   const puzzle = layOut(seed, guards);
   const solution = puzzle && solve(puzzle);
   if (!puzzle || !solution) throw new Error(`broken kaltoe seed: ${seed}`);
-  const daily = { date, no: numberOf(date), puzzle, best: solution.steps, bestMoves: solution.moves };
+  const daily = { date, no: numberOf(date), puzzle, best: solution.steps };
   cache.set(date, daily);
   return daily;
 }
