@@ -27,6 +27,8 @@ export function isBossEscape(event: KeyInput, compositionEndedAt: number | null)
 export const CORNER_SIZE = 64;
 /** 연속 탭 사이의 최대 간격 */
 const TAP_GAP_MS = 600;
+/** 모서리에 있는 링크는 이만큼 기다려 보고, 이어서 두드리지 않으면 그때 연다. */
+export const LINK_WAIT_MS = 350;
 /** 이보다 오래 누르거나 많이 움직이면 탭이 아니라 길게 누르기·밀기다. */
 const TAP_MAX_PRESS_MS = 500;
 const TAP_MAX_MOVE_PX = 16;

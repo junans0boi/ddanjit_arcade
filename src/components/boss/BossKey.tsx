@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { cornerAt, countTap, isBossEscape, isTap, type Press, type TapRun } from "@/lib/boss/boss";
+import { cornerAt, countTap, isBossEscape, isTap, LINK_WAIT_MS, type Press, type TapRun } from "@/lib/boss/boss";
 import { DISGUISE_KEY, DISGUISE_TITLE, parseDisguise } from "@/lib/boss/disguise";
 import { setBossOpen } from "@/lib/pause";
 import { readStored } from "@/lib/storage";
@@ -57,7 +57,11 @@ export function BossKey() {
 
   useEffect(() => {
     let compositionEndedAt: number | null = null;
-    let down: (Press & { pointerId: number; onControl: boolean }) | null = null;
+    let down: (Press & { pointerId: number; onControl: boolean; link: HTMLElement | null }) | null = null;
+    /** 모서리에서 두드린 링크. 연속 탭인지 알 때까지 이동을 미룬다. */
+    let tappedLink: HTMLElement | null = null;
+    let waiting: number | undefined;
+    let replaying = false;
     let run: TapRun | null = null;
     let swallowClickUntil = 0;
 
@@ -80,18 +84,24 @@ export function BossKey() {
     };
 
     const onPointerDown = (event: PointerEvent) => {
+      window.clearTimeout(waiting);
+      tappedLink = null;
       if (!event.isPrimary || event.button !== 0) {
         down = null;
         run = null;
         return;
       }
       swallowClickUntil = 0;
+      const control = event.target instanceof Element ? event.target.closest<HTMLElement>(CONTROLS) : null;
+      // 게임 화면의 위쪽 모서리에는 늘 링크(홈으로, 하는 법)가 있다. 손가락이면 이것도 모서리 탭으로 센다.
+      const link = event.pointerType !== "mouse" && control?.matches("a[href]") ? control : null;
       down = {
         pointerId: event.pointerId,
         x: event.clientX,
         y: event.clientY,
         time: event.timeStamp,
-        onControl: event.target instanceof Element && event.target.closest(CONTROLS) !== null,
+        onControl: control !== null && link === null,
+        link,
       };
     };
 
@@ -105,10 +115,12 @@ export function BossKey() {
         !press.onControl && isTap(press, up)
           ? cornerAt(up.x, up.y, clientWidth, Math.max(clientHeight, window.innerHeight))
           : null;
+      tappedLink = corner ? press.link : null;
       const result = countTap(run, corner, up.time);
       run = result.run;
       if (result.triggered) {
         swallowClickUntil = up.time + CLICK_GUARD_MS;
+        tappedLink = null;
         toggle();
       }
     };
@@ -120,10 +132,19 @@ export function BossKey() {
     };
 
     const onClick = (event: MouseEvent) => {
-      if (event.timeStamp > swallowClickUntil) return;
+      if (replaying) return;
+      const link = tappedLink;
+      if (event.timeStamp > swallowClickUntil && !link) return;
       swallowClickUntil = 0;
+      tappedLink = null;
       event.preventDefault();
       event.stopImmediatePropagation();
+      if (!link) return;
+      waiting = window.setTimeout(() => {
+        replaying = true;
+        link.click();
+        replaying = false;
+      }, LINK_WAIT_MS);
     };
 
     // 모서리를 연달아 두드릴 때 두 번 탭 확대가 끼어들지 않게 한다. 손가락 확대·스크롤은 그대로다.
@@ -140,6 +161,7 @@ export function BossKey() {
     window.addEventListener("click", onClick, true);
     return () => {
       root.style.touchAction = previousTouchAction;
+      window.clearTimeout(waiting);
       window.removeEventListener("compositionend", onCompositionEnd, true);
       window.removeEventListener("keydown", onKeyDown, true);
       window.removeEventListener("pointerdown", onPointerDown, true);
