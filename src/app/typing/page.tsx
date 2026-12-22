@@ -1,17 +1,12 @@
 import type { Metadata } from "next";
-import { GameShell } from "@/components/GameShell";
-import { TypingTest } from "@/components/typing/TypingTest";
+import { TypingGame } from "@/components/typing/TypingGame";
 
 export const metadata: Metadata = {
   title: "타자 속도 테스트",
-  description: "한글 문장을 따라 치고 분당 타수와 정확도를 확인하세요.",
+  description: "직장인 문장 세 개를 따라 치면 분당 타수와 정확도로 내 손가락의 직급을 알려 드려요.",
   alternates: { canonical: "/typing" },
 };
 
 export default function TypingPage() {
-  return (
-    <GameShell title="타자" rulesHref="/typing/rules" tone="day">
-      <TypingTest />
-    </GameShell>
-  );
+  return <TypingGame />;
 }

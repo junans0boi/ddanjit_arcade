@@ -1,0 +1,12 @@
+/* 바뀐 숫자만 아래에서 올라온다 */
+.digit {
+  display: inline-block;
+  animation: roll 0.2s ease-out;
+}
+
+@keyframes roll {
+  from {
+    transform: translateY(0.45em);
+    opacity: 0;
+  }
+}
