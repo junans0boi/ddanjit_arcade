@@ -52,9 +52,7 @@ export function ResultScreen({
       </button>
 
       {/* 노란 버튼은 "한 판 더" 하나만 둔다. */}
-      <div className="[&_.btn-primary]:bg-surface [&_.btn-primary]:text-fg">
-        <ShareActions slug="liar" text={shareText(round, names, winner)} url="/liar" />
-      </div>
+      <ShareActions slug="liar" text={shareText(round, names, winner)} url="/liar" quiet />
 
       <div className="flex items-center justify-between gap-3">
         <StampLine />

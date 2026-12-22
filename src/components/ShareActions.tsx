@@ -17,12 +17,14 @@ export interface ShareActionsProps {
   url: string;
   /** 있으면 "이미지로 저장"이 생긴다. */
   card?: CardSpec;
+  /** 화면에 다른 주 단추가 있으면 참. 공유하기를 보조 단추로 그린다. */
+  quiet?: boolean;
 }
 
 const isAbort = (error: unknown) => error instanceof DOMException && error.name === "AbortError";
 
 /** 공유하기(기기 공유 창, 없으면 복사) · 글 복사 · 이미지로 저장 */
-export function ShareActions({ slug, text, url, card }: ShareActionsProps) {
+export function ShareActions({ slug, text, url, card, quiet = false }: ShareActionsProps) {
   const [message, setMessage] = useState("");
   const [manual, setManual] = useState<string | null>(null);
   const [showCard, setShowCard] = useState(false);
@@ -56,7 +58,7 @@ export function ShareActions({ slug, text, url, card }: ShareActionsProps) {
 
   return (
     <div className="flex flex-col gap-2.5">
-      <button type="button" onClick={share} className="btn-primary">
+      <button type="button" onClick={share} className={quiet ? "btn-secondary" : "btn-primary"}>
         공유하기
       </button>
       <div className={card ? "grid grid-cols-2 gap-2.5" : undefined}>
