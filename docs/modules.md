@@ -66,7 +66,7 @@ export function KaltoeGame() {
   - 도장은 `kaltoe`와 `nunchi`만 받는다. 다른 게임도 끝나면 부른다.
   - 지난 판은 `stamp: false`. 도장을 주지 않는다.
   - `isNewBest`는 첫 기록도 참, 같은 기록은 거짓. 기록으로 남기지 않을 판은 `best`를 넣지 않는다.
-- `useAttendance()` → `{ today, dates, monthCount } | null`. 서버 렌더와 첫 그리기에서는 null.
+- `useAttendance()` → `{ today, dates, monthCount, doneToday } | null`. 서버 렌더와 첫 그리기에서는 null.
 - `<StampLine />` 결과 아래에 놓는 한 줄. prop 없음.
 
 ### `lib/useToday`, `lib/time` — 날짜

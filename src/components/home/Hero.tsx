@@ -18,6 +18,15 @@ export function Hero() {
   const today = attendance?.today ?? null;
   const stamped = today !== null && attendance?.dates.includes(today) === true;
   const kaltoe = gameOf("kaltoe");
+  const escaped = attendance?.doneToday.includes("kaltoe") === true;
+  const answered = attendance?.doneToday.includes("nunchi") === true;
+  const guide = escaped
+    ? answered
+      ? "내일 0시에 새 판이 나와요."
+      : "나온 김에 눈치도 한번 볼까요?"
+    : stamped
+      ? "오늘 창은 이미 껐어요. 칼퇴 판도 남아 있어요."
+      : "오늘 판을 끝내면 노란 창의 불이 꺼져요.";
 
   return (
     <div className="lg:relative lg:h-[640px] lg:overflow-hidden lg:bg-(image:--sky)" style={SKY}>
@@ -57,22 +66,22 @@ export function Hero() {
           className="rounded-t-3xl bg-bg px-5 pt-4 lg:pointer-events-auto lg:w-[25rem] lg:rounded-3xl lg:p-7"
         >
           <h2 id="today-title" className="font-display text-[26px] leading-tight lg:text-4xl">
-            {stamped ? "오늘 창문 불을 껐어요" : "부장님 몰래 칼퇴하기"}
+            {escaped ? "오늘은 칼퇴했어요" : "부장님 몰래 칼퇴하기"}
           </h2>
           <p className="mt-0.5 text-muted lg:mt-2">
-            {stamped ? "내일 0시에 새 판이 나와요." : "오늘 판을 끝내면 노란 창의 불이 꺼져요."}
+            {guide}
           </p>
           <div className="mt-3 lg:mt-5">
             {kaltoe.open ? (
               <Link href={kaltoe.href} className="btn-primary">
-                {stamped ? "오늘 판 다시 보기" : "퇴근하러 가기"}
+                {escaped ? "오늘 판 다시 보기" : "퇴근하러 가기"}
               </Link>
             ) : (
               <p className="btn-primary !cursor-default !bg-surface !text-muted">칼퇴 준비 중</p>
             )}
           </div>
           <div className="mt-1.5 lg:mt-3">
-            <GameRow slug="nunchi" />
+            <GameRow slug="nunchi" note={answered ? "오늘 답했어요. 결과는 내일 0시에!" : undefined} />
           </div>
         </section>
       </div>

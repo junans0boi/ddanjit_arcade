@@ -8,19 +8,26 @@ export interface Attendance {
   /** 도장을 받은 KST 날짜, 오름차순 */
   dates: string[];
   best: Partial<Record<GameSlug, number>>;
+  /** 오늘의 게임별로 마지막으로 끝낸 KST 날짜. 지난 판은 넣지 않는다. */
+  last: Partial<Record<GameSlug, string>>;
 }
 
-export const EMPTY: Attendance = { dates: [], best: {} };
+export const EMPTY: Attendance = { dates: [], best: {}, last: {} };
 
 /** 저장값 읽기. 모르는 모양이면 null, 일부만 깨졌으면 그 부분만 버린다. */
 export function parseAttendance(data: unknown): Attendance | null {
   if (typeof data !== "object" || data === null || Array.isArray(data)) return null;
-  const { dates, best } = data as Record<string, unknown>;
+  const { dates, best, last } = data as Record<string, unknown>;
   return {
     dates: Array.isArray(dates) ? [...new Set(dates.filter(isDate))].sort() : [],
     best: Object.fromEntries(
       Object.entries(typeof best === "object" && best !== null ? best : {}).filter(
         ([slug, value]) => isGameSlug(slug) && Number.isFinite(value),
+      ),
+    ),
+    last: Object.fromEntries(
+      Object.entries(typeof last === "object" && last !== null ? last : {}).filter(
+        ([slug, value]) => isGameSlug(slug) && isDate(value),
       ),
     ),
   };
@@ -50,7 +57,8 @@ export function finish(
   today: string,
   { best, lowerIsBetter = false, stamp = true }: FinishOptions = {},
 ): { state: Attendance; result: FinishResult } {
-  const stampedNow = stamp && gameOf(slug).section === "today" && !state.dates.includes(today);
+  const counts = stamp && gameOf(slug).section === "today";
+  const stampedNow = counts && !state.dates.includes(today);
   const old = state.best[slug];
   const isNewBest =
     best !== undefined && Number.isFinite(best) && (old === undefined || (lowerIsBetter ? best < old : best > old));
@@ -58,6 +66,7 @@ export function finish(
     state: {
       dates: stampedNow ? [...state.dates, today].sort() : state.dates,
       best: isNewBest ? { ...state.best, [slug]: best } : state.best,
+      last: counts ? { ...state.last, [slug]: today } : state.last,
     },
     result: { stampedNow, best: isNewBest ? best : old, isNewBest },
   };

@@ -4,14 +4,14 @@ import { gameOf, type GameSlug } from "@/lib/games";
 import { GameIcon } from "./GameIcon";
 
 /** 홈 목록의 한 줄. 아직 열지 않은 게임에는 링크를 걸지 않는다. */
-export function GameRow({ slug }: { slug: Exclude<GameSlug, "kaltoe"> }) {
+export function GameRow({ slug, note }: { slug: Exclude<GameSlug, "kaltoe">; note?: string }) {
   const { href, title, summary, open } = gameOf(slug);
   const body = (
     <>
       <GameIcon slug={slug} />
       <span className="min-w-0 flex-1">
         <b className="block font-display text-xl leading-tight font-normal">{title}</b>
-        <span className="block text-muted">{summary}</span>
+        <span className="block text-muted">{note ?? summary}</span>
       </span>
     </>
   );

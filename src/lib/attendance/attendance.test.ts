@@ -20,6 +20,13 @@ test("다른 게임과 지난 판은 도장을 주지 않는다", () => {
   assert.deepEqual(past.state.dates, []);
 });
 
+test("오늘의 게임마다 끝낸 날을 따로 남긴다", () => {
+  const { state } = finish(EMPTY, "nunchi", TODAY);
+  assert.deepEqual(state.last, { nunchi: TODAY });
+  assert.deepEqual(finish(state, "kaltoe", TODAY, { stamp: false }).state.last, { nunchi: TODAY });
+  assert.deepEqual(finish(state, "kaltoe", TODAY).state.last, { nunchi: TODAY, kaltoe: TODAY });
+});
+
 test("최고 기록은 나아질 때만 바뀐다", () => {
   let { state, result } = finish(EMPTY, "typing", TODAY, { best: 300 });
   assert.deepEqual([result.best, result.isNewBest], [300, true]);
@@ -45,8 +52,8 @@ test("깨진 저장값을 거른다", () => {
   for (const data of [null, 3, "글", []]) assert.equal(parseAttendance(data), null);
   assert.deepEqual(parseAttendance({}), EMPTY);
   assert.deepEqual(
-    parseAttendance({ dates: ["2026-12-02", "x", 3, "2026-12-01", "2026-12-02"], best: { typing: 3, x: "y", ladder: 4 } }),
-    { dates: ["2026-12-01", "2026-12-02"], best: { typing: 3 } },
+    parseAttendance({ dates: ["2026-12-02", "x", 3, "2026-12-01", "2026-12-02"], best: { typing: 3, x: "y", ladder: 4 }, last: { kaltoe: TODAY, nunchi: 3, x: TODAY } }),
+    { dates: ["2026-12-01", "2026-12-02"], best: { typing: 3 }, last: { kaltoe: TODAY } },
   );
 });
 
