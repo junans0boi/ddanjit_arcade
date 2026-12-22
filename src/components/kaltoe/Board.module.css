@@ -1,0 +1,87 @@
+/* 한 걸음 0.16초. 움직임 줄이기 설정은 globals.css가 한꺼번에 끈다. */
+.slide {
+  transition: transform 0.16s ease-out;
+}
+
+.hop {
+  animation: hop 0.16s ease-out;
+}
+
+.wait {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: wait 0.18s ease-out;
+}
+
+.nope {
+  animation: nope 0.22s linear;
+}
+
+.hatch {
+  transition: opacity 0.12s;
+}
+
+.pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop 0.2s ease-out;
+}
+
+.leave {
+  animation: leave 0.4s 0.16s ease-in both;
+}
+
+.bubble {
+  animation: pop 0.14s ease-out;
+}
+
+.shake {
+  animation: nope 0.24s 0.1s linear;
+}
+
+.finger {
+  animation: finger 0.9s ease-in-out infinite;
+}
+
+@keyframes hop {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes wait {
+  50% {
+    transform: scale(1.06, 0.88);
+  }
+}
+
+@keyframes nope {
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.4);
+  }
+  70% {
+    transform: scale(1.15);
+  }
+}
+
+@keyframes leave {
+  to {
+    transform: translateY(-14px) scale(0.6);
+    opacity: 0;
+  }
+}
+
+@keyframes finger {
+  50% {
+    transform: translateY(7px);
+  }
+}
