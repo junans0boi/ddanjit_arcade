@@ -1,28 +1,35 @@
-/** 포털에 싣는 콘텐츠 목록. open이 false인 항목은 링크를 걸지 않는다. 통합 담당만 고친다. */
-export type Category = "party" | "break" | "tool";
+/**
+ * 콘텐츠 목록은 여기 하나다. 홈, 사이트맵, 측정 허용 목록, 출근 도장이 모두 이 목록을 쓴다.
+ * open이 false면 홈에 "준비 중"으로 보이고 사이트맵에서 빠진다. 통합 담당만 고친다.
+ */
+export type Section = "today" | "together" | "quick";
 
-export const CATEGORY_LABELS: Record<Category, string> = {
-  party: "모임용",
-  break: "쉬는 시간용",
-  tool: "도구",
-};
+export const GAME_SLUGS = ["kaltoe", "nunchi", "liar", "race", "typing", "salary"] as const;
+export type GameSlug = (typeof GAME_SLUGS)[number];
 
 export interface Game {
-  slug: string;
-  href: string;
+  slug: GameSlug;
+  href: `/${GameSlug}`;
   title: string;
   summary: string;
-  category: Category;
+  /** today의 게임을 끝내면 오늘 도장을 받는다. */
+  section: Section;
   open: boolean;
 }
 
-export const GAMES: readonly Game[] = [
-  { slug: "liar", href: "/liar", title: "라이어게임", summary: "폰 하나로 라이어 찾기", category: "party", open: true },
-  { slug: "quiz", href: "/quiz", title: "초성·속담 일일 퀴즈", summary: "하루 한 번, 5번 안에 맞히기", category: "break", open: false },
-  { slug: "typing", href: "/typing", title: "타자 속도 테스트", summary: "분당 타수와 정확도", category: "break", open: true },
-  { slug: "wordchain", href: "/wordchain", title: "끝말잇기", summary: "컴퓨터와 30초 대결", category: "break", open: true },
-  { slug: "players", href: "/players", title: "선수 이름 맞추기", summary: "힌트를 열며 이름 추리", category: "break", open: true },
-  { slug: "salary", href: "/salary", title: "월급 시계", summary: "오늘 번 돈을 초 단위로", category: "tool", open: true },
-  { slug: "lunch", href: "/lunch", title: "점심 메뉴 룰렛", summary: "링크로 모아 한 번에 정하기", category: "tool", open: true },
-  { slug: "ladder", href: "/ladder", title: "사다리·룰렛 내기", summary: "커피 내기와 당번 정하기", category: "tool", open: true },
-];
+const LIST: Record<GameSlug, Omit<Game, "slug" | "href">> = {
+  kaltoe: { title: "칼퇴", summary: "시선을 피해 가방 챙겨 나가기", section: "today", open: false },
+  nunchi: { title: "눈치", summary: "다수는 뭘 골랐을까요?", section: "today", open: false },
+  liar: { title: "라이어게임", summary: "폰 하나로 3명부터", section: "together", open: true },
+  race: { title: "퇴근 레이스", summary: "꼴찌가 오늘 당번", section: "together", open: false },
+  typing: { title: "타자", summary: "내 손가락의 직급은?", section: "quick", open: true },
+  salary: { title: "월급 시계", summary: "오늘 번 돈을 실시간으로", section: "quick", open: true },
+};
+
+export const gameOf = (slug: GameSlug): Game => ({ slug, href: `/${slug}`, ...LIST[slug] });
+
+export const GAMES: readonly Game[] = GAME_SLUGS.map(gameOf);
+
+export const gamesIn = (section: Section): Game[] => GAMES.filter((game) => game.section === section);
+
+export const isGameSlug = (value: unknown): value is GameSlug => GAME_SLUGS.some((slug) => slug === value);
