@@ -65,9 +65,9 @@ export function Yesterday({ day, answer, result, failed, onRetry, fresh, onOpen 
         <div className="flex items-center gap-3">
           <Person role="staff" facing="left" className="size-12 shrink-0" />
           <p>
-            어제는 사람이 적어 결과를 접었어요.
+            어제는 답이 적어서 비율을 내지 않았어요.
             <span className="block text-sm text-muted">
-              {answer ? `내 답은 “${question[answer.choice]}”. 옆 사람에게도 물어보세요.` : "옆 사람에게 직접 물어보세요."}
+              {answer ? `내 답은 “${question[answer.choice]}”. 옆 사람은 뭐라고 할까요?` : "옆 사람에게 직접 물어보세요."}
             </span>
           </p>
         </div>

@@ -1,5 +1,6 @@
 /** 눈치의 규칙과 이 브라우저에 남기는 기록. 순수 로직만 둔다. */
 import { QUESTIONS, type Question } from "../../content/nunchi/questions.ts";
+import { DIFFERENT, type Reaction, SAME } from "../../content/nunchi/reactions.ts";
 import { addDays, daysBetween, isDate } from "../time.ts";
 
 export const NUNCHI_KEY = "ddanjit:nunchi";
@@ -7,8 +8,8 @@ export const NUNCHI_KEY = "ddanjit:nunchi";
 /** 목록의 첫 질문이 나오는 날(KST) */
 export const FIRST_DAY = "2026-12-26";
 
-/** 답이 이보다 적은 날은 비율을 보여 주지 않는다. */
-export const MIN_VOTERS = 30;
+/** 답이 이보다 적은 날은 비율을 보여 주지 않는다. 적은 날도 오해하지 않게 사람 수를 늘 함께 적는다(D28). */
+export const MIN_VOTERS = 10;
 
 export type Side = "a" | "b";
 export const isSide = (value: unknown): value is Side => value === "a" || value === "b";
@@ -17,6 +18,13 @@ export const isSide = (value: unknown): value is Side => value === "a" || value 
 export function questionOf(day: string): Question {
   const n = daysBetween(FIRST_DAY, day) % QUESTIONS.length;
   return QUESTIONS[(n + QUESTIONS.length) % QUESTIONS.length];
+}
+
+/** 답을 마친 사람에게 바로 돌려주는 한마디. 같은 날 같은 답이면 늘 같다. */
+export function reactionOf({ day, choice, guess }: Pick<Answer, "day" | "choice" | "guess">): Reaction {
+  const list = choice === guess ? SAME : DIFFERENT;
+  const n = daysBetween(FIRST_DAY, day) % list.length;
+  return list[(n + list.length) % list.length];
 }
 
 /** 하루 집계. a와 b는 고른 사람 수, guessA는 다수가 a라고 예측한 사람 수 */

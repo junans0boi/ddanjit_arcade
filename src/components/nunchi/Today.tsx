@@ -1,12 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { finishGame } from "@/components/attendance/attendance";
+import { finishGame, useAttendance } from "@/components/attendance/attendance";
 import { StampLine } from "@/components/attendance/StampLine";
+import { Icon } from "@/components/Icon";
 import { Person } from "@/components/office";
 import { ShareActions } from "@/components/ShareActions";
 import { track } from "@/lib/analytics/track";
-import { addAnswer, type Answer, MIN_VOTERS, questionOf, shareText, type Side } from "@/lib/nunchi/nunchi";
+import { gameOf } from "@/lib/games";
+import { addAnswer, type Answer, questionOf, reactionOf, shareText, type Side } from "@/lib/nunchi/nunchi";
 import { kstDate } from "@/lib/time";
 import styles from "./nunchi.module.css";
 import { SIDE } from "./sides";
@@ -23,6 +26,7 @@ export function Today({ day, answer, roomy }: { day: string; answer: Answer | nu
   const [choice, setChoice] = useState<Side | null>(null);
   const [dayOver, setDayOver] = useState(false);
   const { status, send } = useSend();
+  const attendance = useAttendance();
   const started = useRef(false);
   const steppedAt = useRef(-Infinity);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -56,13 +60,16 @@ export function Today({ day, answer, roomy }: { day: string; answer: Answer | nu
   }
 
   if (answer) {
+    const reaction = reactionOf(answer);
+    const escaped = attendance?.doneToday.includes("kaltoe") !== false;
     return (
       <section key="done" aria-labelledby="today-title" className={`flex flex-col gap-5 ${styles.step}`}>
         <div>
           <p className="text-muted">{question.text}</p>
           <h2 ref={heading} tabIndex={-1} id="today-title" className="mt-1 font-display text-3xl outline-none">
-            내일 0시에 결과가 나와요
+            {reaction.title}
           </h2>
+          <p>{reaction.line}</p>
         </div>
         <dl className="grid grid-cols-2 gap-3">
           <Pick label="내 답" text={question[answer.choice]} side={answer.choice} people={1} />
@@ -74,6 +81,12 @@ export function Today({ day, answer, roomy }: { day: string; answer: Answer | nu
           <ShareActions slug="nunchi" text={shareText(question)} url="/nunchi" />
         </div>
         <StampLine />
+        {!escaped && gameOf("kaltoe").open && (
+          <Link href="/kaltoe" className="flex min-h-11 items-center justify-between gap-2">
+            기다리는 동안 칼퇴 한 판 할까요?
+            <Icon name="arrow" />
+          </Link>
+        )}
       </section>
     );
   }
@@ -153,7 +166,7 @@ function Pick({ label, text, side, people }: { label: string; text: string; side
 
 function SendNotice({ answer, status, onRetry }: { answer: Answer; status: SendStatus; onRetry: () => void }) {
   if (answer.sent) {
-    return <p role="status" className="text-muted">답한 사람이 {MIN_VOTERS}명을 못 채우면 비율은 접어 둬요.</p>;
+    return <p role="status" className="text-muted">결과는 내일 0시에 나와요.</p>;
   }
   if (status === "sending") {
     return (

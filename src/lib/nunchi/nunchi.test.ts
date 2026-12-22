@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import { QUESTIONS } from "../../content/nunchi/questions.ts";
+import { DIFFERENT, SAME } from "../../content/nunchi/reactions.ts";
 import { addDays, kstDate } from "../time.ts";
 import {
   addAnswer,
@@ -19,6 +20,7 @@ import {
   parseState,
   percents,
   questionOf,
+  reactionOf,
   recentRecord,
   shareText,
   updateAnswer,
@@ -79,11 +81,19 @@ test("예측 결과", () => {
   assert.equal(outcomeOf({ guess: "a" }, { enough: false }), "few");
 });
 
-test("결과 읽기: 잘못된 값과 30명 미만의 숫자는 버린다", () => {
+test("결과 읽기: 잘못된 값과 사람이 적은 날의 숫자는 버린다", () => {
   assert.deepEqual(parseResult({ enough: false, a: 3 }), { enough: false });
   assert.deepEqual(parseResult(open(20, 10, 30)), open(20, 10, 30));
-  for (const bad of [null, "x", {}, open(20, 9), open(-1, 40), open(20, 10, 31), open(20.5, 10)]) {
+  for (const bad of [null, "x", {}, open(6, 3), open(-1, 40), open(20, 10, 31), open(20.5, 10)]) {
     assert.equal(parseResult(bad), null);
+  }
+});
+
+test("답하면 같은 쪽인지 다른 쪽인지에 맞는 한마디를 준다", () => {
+  for (let i = -3; i < 20; i++) {
+    const day = addDays(FIRST_DAY, i);
+    assert.ok(SAME.includes(reactionOf({ day, choice: "a", guess: "a" })));
+    assert.ok(DIFFERENT.includes(reactionOf({ day, choice: "b", guess: "a" })));
   }
 });
 

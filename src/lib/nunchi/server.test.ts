@@ -57,15 +57,15 @@ test("잘못된 값은 400이고 몫을 쓰지 않는다", async () => {
   for (const day of ["", "x", "2026-02-30"]) assert.equal((await result(db, day)).status, 400);
 });
 
-test("29명이면 숫자를 하나도 주지 않고 30명부터 준다", async () => {
+test("9명이면 숫자를 하나도 주지 않고 10명부터 준다", async () => {
   const db = openDb(":memory:");
-  fill(db, "a", "a", 12);
-  fill(db, "a", "b", 7);
-  fill(db, "b", "b", 10);
+  fill(db, "a", "a", 4);
+  fill(db, "a", "b", 2);
+  fill(db, "b", "b", 3);
   assert.deepEqual(await (await result(db, DAY)).json(), { enough: false });
   fill(db, "b", "a", 1);
   const response = await result(db, DAY);
-  assert.deepEqual(await response.json(), { enough: true, a: 19, b: 11, guessA: 13 });
+  assert.deepEqual(await response.json(), { enough: true, a: 6, b: 4, guessA: 5 });
   assert.match(response.headers.get("cache-control") ?? "", /max-age=86400/);
 });
 
