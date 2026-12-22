@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { cornerAt, countTap, isBossEscape, isTap, type Press, type TapRun } from "@/lib/portal/boss";
-import { DISGUISE_TITLE, disguiseEnabled } from "@/lib/portal/disguise";
+import { cornerAt, countTap, isBossEscape, isTap, type Press, type TapRun } from "@/lib/boss/boss";
+import { DISGUISE_KEY, DISGUISE_TITLE, parseDisguise } from "@/lib/boss/disguise";
+import { setBossOpen } from "@/lib/pause";
+import { readStored } from "@/lib/storage";
 import { BossScreen } from "./BossScreen";
 
 /** 이 위에서의 탭은 게임 조작이므로 모서리 탭으로 세지 않는다. */
@@ -10,11 +12,15 @@ const CONTROLS =
   'a[href], button, input, select, textarea, label, summary, canvas, [role="button"], ' +
   '[contenteditable]:not([contenteditable="false"]), [tabindex]:not([tabindex="-1"])';
 
+/** 카드 이미지, 나가기 확인처럼 먼저 닫을 창이 떠 있는가 */
+const modalOpen = () => document.querySelector("dialog[open]") !== null;
+
 /** 전환에 쓴 탭이 뒤따라 만드는 click을 버리는 시간 */
 const CLICK_GUARD_MS = 400;
 
 /**
  * 보스 키(B1). Esc 또는 화면 모서리 세 번 탭으로 전환·복귀한다.
+ * 다른 창이 떠 있으면 Esc는 그 창만 닫는다. 화면이 뜬 동안 lib/pause가 게임을 멈춘다.
  * 아래 화면은 그대로 두고 모달 dialog로 덮으므로 상태가 유지되고, 다른 레이어보다 위에 온다.
  */
 export function BossKey() {
@@ -28,11 +34,12 @@ export function BossKey() {
     if (!dialog) return;
     if (open && !dialog.open) dialog.showModal();
     if (!open && dialog.open) dialog.close();
+    setBossOpen(open);
   }, [open]);
 
   // 탭 제목 위장: 켜 둔 사람에게만, 보스 화면이 떠 있는 동안만.
   useEffect(() => {
-    if (!open || !disguiseEnabled()) return;
+    if (!open || !readStored(DISGUISE_KEY, parseDisguise, false)) return;
     let original = document.title;
     document.title = DISGUISE_TITLE;
     // 아래 화면이 그사이 제목을 바꾸면 기억해 두고 다시 가린다.
@@ -64,7 +71,7 @@ export function BossKey() {
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
-      const boss = isBossEscape(event, compositionEndedAt);
+      const boss = isBossEscape(event, compositionEndedAt) && (openRef.current || !modalOpen());
       // 보스 화면 뒤의 게임이 키를 받지 않게 한다. keyup은 "떼면 가리기"가 있으므로 막지 않는다.
       if (openRef.current) event.stopImmediatePropagation();
       // 열려 있을 때의 Esc는 전환하지 않더라도 dialog가 저절로 닫히지 않게 막는다.
