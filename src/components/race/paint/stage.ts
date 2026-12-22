@@ -272,18 +272,19 @@ export function runStage({ canvas, caption, plan, names, onRanks, onEnd }: Stage
     drawLift(ctx, t, toX);
     drawLight(ctx, t, toX);
 
+    const spot = ease((t - Math.max(plan.finish[picked], last ? 0 : lastIn) - 0.1) / 0.35);
     for (let i = 0; i < count; i++) {
       const me = states[i];
       me.x = toX(at[i]);
       me.y = footOf(i);
       if (speed[i] > 235 && t < plan.finish[i]) drawRush(ctx, me, i);
-      drawRunner(ctx, LOOKS[i], sprites[i], me);
+      // 가운데로 불려 나온 사람은 아래에서 따로 그린다.
+      if (i !== picked || spot === 0) drawRunner(ctx, LOOKS[i], sprites[i], me);
     }
     if (plan.sky === "rain") drawRain(ctx, toX(plan.zones[3].from));
     drawDark(ctx, t);
 
     extreme = leaderNow(t);
-    const spot = ease((t - Math.max(plan.finish[picked], last ? 0 : lastIn) - 0.1) / 0.35);
     if (spot > 0) {
       ctx.fillStyle = `rgba(18,24,70,${0.66 * spot})`;
       ctx.fillRect(-width, -height, width * 3, height * 3);
@@ -577,10 +578,15 @@ export function runStage({ canvas, caption, plan, names, onRanks, onEnd }: Stage
     updateRanks(time);
   }
 
-  layout();
+  // 크기를 바꾸면 캔버스가 지워진다. 검은 화면이 한 번 비치지 않게 바로 다시 그린다.
+  const relayout = () => {
+    layout();
+    draw(time, 0);
+  };
+  relayout();
   const resize = new ResizeObserver(() => {
     const box = canvas.getBoundingClientRect();
-    if (Math.abs(box.width - width) > 1 || Math.abs(box.height - height) > 1) layout();
+    if (Math.abs(box.width - width) > 1 || Math.abs(box.height - height) > 1) relayout();
   });
   resize.observe(canvas);
   frame = requestAnimationFrame(tick);
@@ -589,7 +595,7 @@ export function runStage({ canvas, caption, plan, names, onRanks, onEnd }: Stage
   let stopped = false;
   document.fonts.load(`20px ${font}`, letters).then(
     (faces) => {
-      if (!stopped && faces.length > 0) layout();
+      if (!stopped && faces.length > 0) relayout();
     },
     () => {},
   );
