@@ -1,118 +1,140 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
+import { finishGame } from "@/components/attendance/attendance";
 import { GameShell } from "@/components/GameShell";
 import { CardScreen } from "@/components/liar/CardScreen";
 import { DiscussScreen } from "@/components/liar/DiscussScreen";
-import { RevealScreen } from "@/components/liar/RevealScreen";
+import { HowTo, Questions } from "@/components/liar/Guide";
+import { ResultScreen } from "@/components/liar/ResultScreen";
 import { SetupScreen } from "@/components/liar/SetupScreen";
-import { finishGame } from "@/components/attendance/attendance";
+import { useWakeLock } from "@/components/liar/useWakeLock";
+import { VoteScreen } from "@/components/liar/VoteScreen";
+import { Modal } from "@/components/Modal";
 import { CATEGORIES } from "@/content/liar/words";
 import { track } from "@/lib/analytics/track";
-import { deal, playerNames, type Round, type Settings } from "@/lib/liar/game";
-import { parseSettings, SETTINGS_KEY } from "@/lib/liar/settings";
+import { deal, playerNames, remember, type Round, type Winner } from "@/lib/liar/game";
+import { EMPTY_SAVED, parseSaved, SAVED_KEY } from "@/lib/liar/settings";
+import { useStored } from "@/lib/storage";
 
-type Phase = "setup" | "cards" | "discuss" | "reveal";
+type Phase = "setup" | "cards" | "discuss" | "vote" | "result";
 
-interface Game {
-  /** 판 번호. 화면 상태를 판마다 새로 만들 때 쓴다. */
-  number: number;
-  round: Round;
-  /** 이번 방문에 나온 낱말. 다음 판에서 피한다. */
-  used: ReadonlySet<string>;
+interface Outcome {
+  accused: number[];
+  winner: Winner;
 }
 
-const TITLE = "라이어게임";
-const RULES = "/liar/rules";
-
-function loadSettings(): Settings {
-  try {
-    return parseSettings(localStorage.getItem(SETTINGS_KEY));
-  } catch {
-    return parseSettings(null);
-  }
-}
-
-function Play() {
-  const [settings, setSettings] = useState(loadSettings);
+export function LiarGame() {
+  const [saved, setSaved] = useStored(SAVED_KEY, parseSaved, EMPTY_SAVED);
   const [phase, setPhase] = useState<Phase>("setup");
-  const [game, setGame] = useState<Game | null>(null);
-  const names = playerNames(settings);
+  /** number는 판 번호. 화면 상태를 판마다 새로 만들 때 쓴다. */
+  const [game, setGame] = useState<{ number: number; round: Round } | null>(null);
+  const [outcome, setOutcome] = useState<Outcome | null>(null);
+  const [quitting, setQuitting] = useState(false);
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-    } catch {
-      // 저장이 막혀 있어도 게임은 된다.
-    }
-  }, [settings]);
+  const { settings } = saved;
+  const names = playerNames(settings);
+  const playing = phase === "cards" || phase === "discuss" || phase === "vote";
+  useWakeLock(playing);
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [phase]);
 
   function start() {
-    const round = deal(settings, CATEGORIES, Math.random, game?.used);
-    const used = new Set(game?.used);
-    used.add(round.word);
-    if (round.foolWord !== null) used.add(round.foolWord);
-    setGame({ number: (game?.number ?? 0) + 1, round, used });
+    const round = deal(settings, CATEGORIES, Math.random, saved.recent);
+    setSaved({ settings, recent: remember(saved.recent, round) });
+    setGame({ number: (game?.number ?? 0) + 1, round });
+    setOutcome(null);
     setPhase("cards");
     track("start", "liar");
   }
 
-  const playing = phase === "cards" || phase === "discuss";
+  function finish(accused: number[], winner: Winner) {
+    setOutcome({ accused, winner });
+    setPhase("result");
+    finishGame("liar");
+  }
+
+  function quit() {
+    setQuitting(false);
+    setPhase("setup");
+  }
 
   return (
-    <GameShell title={TITLE} rulesHref={RULES} tone="day" guardExit={playing}>
-      {phase === "setup" && <SetupScreen settings={settings} onChange={setSettings} onStart={start} />}
+    <GameShell
+      title="라이어게임"
+      rulesHref="/liar/rules"
+      tone="night"
+      guardExit={playing}
+      // 폰을 넘기는 동안 모바일에서는 카드와 버튼만 보인다.
+      aside={
+        phase === "discuss" ? (
+          <Questions />
+        ) : (
+          <div className={phase === "setup" ? "" : "max-lg:hidden"}>
+            <HowTo />
+          </div>
+        )
+      }
+    >
+      {phase === "setup" && (
+        <SetupScreen
+          settings={settings}
+          onChange={(next) => setSaved({ ...saved, settings: next })}
+          onStart={start}
+        />
+      )}
       {game && phase === "cards" && (
         <CardScreen key={game.number} names={names} round={game.round} onDone={() => setPhase("discuss")} />
       )}
-      {game && phase === "discuss" && (
-        <DiscussScreen
-          minutes={settings.minutes}
-          categoryLabel={game.round.categoryLabel}
-          onDone={() => setPhase("reveal")}
-        />
+      {/* 실수로 넘어갔다 돌아와도 토론 시간이 이어지도록 지목하는 동안에는 숨기기만 한다. */}
+      {game && (phase === "discuss" || phase === "vote") && (
+        <div hidden={phase === "vote"}>
+          <DiscussScreen names={names} round={game.round} minutes={settings.minutes} onDone={() => setPhase("vote")} />
+        </div>
       )}
-      {game && phase === "reveal" && (
-        <RevealScreen
-          key={game.number}
+      {game && phase === "vote" && (
+        <VoteScreen
           names={names}
           round={game.round}
           reversal={settings.reversal}
-          onComplete={() => finishGame("liar")}
+          onBack={() => setPhase("discuss")}
+          onFinish={finish}
+        />
+      )}
+      {game && outcome && phase === "result" && (
+        <ResultScreen
+          names={names}
+          round={game.round}
+          accused={outcome.accused}
+          winner={outcome.winner}
           onAgain={start}
           onSetup={() => setPhase("setup")}
         />
       )}
+
       {playing && (
         <button
           type="button"
-          className="mt-6 min-h-11 text-sm text-muted underline"
-          onClick={() => window.confirm("이번 판을 그만둘까요?") && setPhase("setup")}
+          className="min-h-11 self-center px-4 text-muted underline"
+          onClick={() => setQuitting(true)}
         >
-          그만두고 설정으로
+          처음부터 다시
         </button>
       )}
-    </GameShell>
-  );
-}
-
-const subscribe = () => () => {};
-
-/** 저장한 설정을 읽어야 해서 화면은 브라우저에서만 그린다. */
-export function LiarGame() {
-  const inBrowser = useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
-  );
-  if (inBrowser) return <Play />;
-  return (
-    <GameShell title={TITLE} rulesHref={RULES} tone="day">
-      <p className="text-muted">폰 하나를 돌려 가며 제시어를 확인하고, 말로 라이어를 찾는 게임이에요.</p>
+      <Modal open={quitting} onClose={() => setQuitting(false)} label="그만두기 확인">
+        <p className="font-display text-xl">이번 판을 그만둘까요?</p>
+        <p className="mt-1 text-muted">인원 고르는 화면으로 돌아가요.</p>
+        <div className="mt-5 grid grid-cols-2 gap-2.5">
+          <button type="button" className="btn-secondary min-h-14" onClick={quit}>
+            그만두기
+          </button>
+          <button type="button" className="btn-primary" onClick={() => setQuitting(false)} autoFocus>
+            계속하기
+          </button>
+        </div>
+      </Modal>
     </GameShell>
   );
 }
