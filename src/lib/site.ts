@@ -1,7 +1,7 @@
 /** 사이트 공통 상수. 서버와 브라우저 모두에서 쓴다. */
 export const SITE_NAME = "딴짓오락실";
 
-export const SITE_DESCRIPTION = "쉬는 시간 5분, 모임에서 폰 하나로 하는 미니게임";
+export const SITE_DESCRIPTION = "하루 한 판, 칼퇴하고 가세요. 직장인을 위한 무료 웹 오락실";
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
 
