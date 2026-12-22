@@ -130,7 +130,7 @@ export function LiarGame() {
           <button type="button" className="btn-secondary min-h-14" onClick={quit}>
             그만두기
           </button>
-          <button type="button" className="btn-primary" onClick={() => setQuitting(false)} autoFocus>
+          <button type="button" className="btn-primary" onClick={() => setQuitting(false)} data-autofocus>
             계속하기
           </button>
         </div>

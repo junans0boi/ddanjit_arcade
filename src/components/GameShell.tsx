@@ -59,7 +59,7 @@ export function GameShell({ title, rulesHref, tone, aside, guardExit = false, ch
           <button type="button" className="btn-secondary min-h-14" onClick={leave}>
             나가기
           </button>
-          <button type="button" className="btn-primary" onClick={stay} autoFocus>
+          <button type="button" className="btn-primary" onClick={stay} data-autofocus>
             계속하기
           </button>
         </div>

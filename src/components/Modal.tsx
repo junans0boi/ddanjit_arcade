@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 
 /**
  * 화면 위에 겹치는 창. Esc와 뒤로 가기(안드로이드)는 이 창만 닫고 보스 화면을 열지 않는다.
- * 초점 가두기와 돌려놓기는 <dialog>가 한다. 겹치는 창은 모두 이것으로 만든다.
+ * 초점 가두기와 돌려놓기는 <dialog>가 한다. 처음 초점을 받을 단추에는 data-autofocus를 단다. 겹치는 창은 모두 이것으로 만든다.
  */
 export function Modal({
   open,
@@ -24,7 +24,11 @@ export function Modal({
 
   useEffect(() => {
     const dialog = ref.current;
-    if (open && !dialog?.open) dialog?.showModal();
+    if (open && dialog && !dialog.open) {
+      dialog.showModal();
+      // React의 autoFocus는 창이 열리기 전에 불려서 듣지 않는다.
+      dialog.querySelector<HTMLElement>("[data-autofocus]")?.focus();
+    }
     if (!open && dialog?.open) dialog.close();
   }, [open]);
 
