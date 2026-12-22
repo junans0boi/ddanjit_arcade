@@ -18,7 +18,7 @@ export interface Game {
 }
 
 const LIST: Record<GameSlug, Omit<Game, "slug" | "href">> = {
-  kaltoe: { title: "칼퇴", summary: "시선을 피해 가방 챙겨 나가기", section: "today", open: false },
+  kaltoe: { title: "칼퇴", summary: "시선을 피해 가방 챙겨 나가기", section: "today", open: true },
   nunchi: { title: "눈치", summary: "다수는 뭘 골랐을까요?", section: "today", open: true },
   liar: { title: "라이어게임", summary: "폰 하나로 3명부터", section: "together", open: true },
   race: { title: "퇴근 레이스", summary: "꼴찌가 오늘 당번", section: "together", open: true },

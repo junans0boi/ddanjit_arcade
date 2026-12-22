@@ -30,7 +30,7 @@ import type { FinishResult } from "@/lib/attendance/attendance";
 export function KaltoeGame() {
   const [result, setResult] = useState<FinishResult | null>(null);
   // 첫 조작에서 한 번:   track("start", "kaltoe");
-  // 끝나는 순간 한 번:   setResult(finishGame("kaltoe", { best: steps, lowerIsBetter: true }));
+  // 끝나는 순간 한 번:   setResult(finishGame("kaltoe")); // 기록이 있는 게임은 { best, lowerIsBetter }
   return (
     <GameShell title="칼퇴" rulesHref="/kaltoe/rules" tone="night" aside={<Guide />} guardExit={playing}>
       {result ? (
