@@ -15,7 +15,7 @@ const total = CATEGORIES.reduce((sum, category) => sum + category.words.length, 
 
 export default function LiarRulesPage() {
   return (
-    <PolicyPage title="라이어게임 규칙과 제시어">
+    <PolicyPage title="라이어게임 규칙과 제시어" back="/liar">
       <p>
         라이어게임은 한 사람만 제시어를 모른 채 아는 척하고, 나머지는 말 속에서 그 사람을 찾아내는 대화 게임입니다.{" "}
         {MIN_PLAYERS}명에서 {MAX_PLAYERS}명까지, 폰 하나로 할 수 있습니다.

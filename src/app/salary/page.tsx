@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function SalaryPage() {
   return (
-    <GameShell title="월급 시계" rulesHref="/salary/rules">
+    <GameShell title="월급 시계" rulesHref="/salary/rules" tone="day">
       <SalaryClock />
     </GameShell>
   );

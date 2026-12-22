@@ -15,7 +15,7 @@ const measure: Measure = (text, size) => [...text].length * size;
 const assertInside = (ops: ReturnType<typeof layoutCard>) => {
   for (const op of ops) {
     assert.ok(op.y - op.size / 2 >= CONTENT_TOP && op.y + op.size / 2 <= CONTENT_BOTTOM, `세로 ${op.text}`);
-    assert.ok(measure(op.text, op.size, op.weight) <= MAX_TEXT_WIDTH, `가로 ${op.text}`);
+    assert.ok(measure(op.text, op.size, op.display) <= MAX_TEXT_WIDTH, `가로 ${op.text}`);
   }
 };
 
@@ -30,14 +30,15 @@ test("띄어쓰기에서 줄을 바꾸고 긴 낱말만 자른다", () => {
 test("긴 문구도 본문 영역을 벗어나지 않는다", () => {
   const long = "아주 긴 한글 설명이 계속 이어집니다 ".repeat(40);
   const ops = layoutCard(
-    { eyebrow: "당신의 유형", emoji: "🔥", title: long, score: "99점", description: long, punchline: long },
+    { eyebrow: long, title: long, score: long, description: long },
     measure,
   );
   assertInside(ops);
   assert.ok(ops.some((op) => op.text.endsWith("…")));
 });
 
-test("잘못된 색은 기본색", () => {
-  const [op] = layoutCard({ eyebrow: "a", title: "b", color: "red" }, measure);
-  assert.equal(op.color, "#91A7FF");
+test("비운 문구는 자리를 차지하지 않고 순서대로 놓인다", () => {
+  const ops = layoutCard({ eyebrow: "칼퇴 12호", title: "정시 퇴근", score: " " }, measure);
+  assert.deepEqual(ops.map((op) => op.text), ["칼퇴 12호", "정시 퇴근"]);
+  assert.ok(ops[0].y < ops[1].y);
 });

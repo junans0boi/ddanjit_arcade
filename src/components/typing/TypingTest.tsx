@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { AdSlot } from "@/components/AdSlot";
 import { ShareActions } from "@/components/ShareActions";
-import { finishGame } from "@/components/quest/questStore";
+import { finishGame } from "@/components/attendance/attendance";
 import { SENTENCES } from "@/content/typing/sentences";
 import { track } from "@/lib/analytics/track";
 import {
@@ -18,9 +18,9 @@ import {
 } from "@/lib/typing/score";
 
 const CHAR_STYLE: Record<CharState, string> = {
-  correct: "text-success",
-  wrong: "text-danger underline decoration-2 underline-offset-4",
-  pending: "text-accent underline underline-offset-4",
+  correct: "text-exit-ink",
+  wrong: "text-danger-ink underline decoration-2 underline-offset-4",
+  pending: "text-fg underline underline-offset-4",
   untyped: "",
 };
 
@@ -116,17 +116,10 @@ export function TypingTest() {
           <p className="mt-2 text-lg font-bold">정확도 {accuracy}%</p>
         </div>
         <ShareActions
-          card={{
-            eyebrow: "타자 속도 테스트",
-            emoji: "⌨️",
-            title: `분당 ${cpm}타`,
-            score: `정확도 ${accuracy}%`,
-            description: `${round.length}문장 · 두벌식 자모 기준`,
-          }}
-          shareUrl="/typing"
-          shareText={`타자 테스트 분당 ${cpm}타, 정확도 ${accuracy}%`}
-          fileName="typing-test"
           slug="typing"
+          text={`[딴짓오락실] 타자\n분당 ${cpm}타, 정확도 ${accuracy}%\n제 손가락, 이길 수 있어요?`}
+          url="/typing"
+          card={{ eyebrow: "타자", title: `분당 ${cpm}타`, score: `정확도 ${accuracy}%` }}
         />
         <button type="button" className="btn-secondary" onClick={start}>
           다시 하기
@@ -139,7 +132,7 @@ export function TypingTest() {
   const states = charStates(target, typed);
   return (
     <>
-      <p className="text-sm text-text-muted">
+      <p className="text-sm text-muted">
         {index + 1} / {round.length}
       </p>
       <p id="typing-target" className="card text-xl leading-9 font-bold select-none">
@@ -166,7 +159,7 @@ export function TypingTest() {
         spellCheck={false}
         enterKeyHint="next"
       />
-      <p className="min-h-5 text-sm text-danger" aria-live="polite">
+      <p className="min-h-5 text-sm text-danger-ink" aria-live="polite">
         {notice}
       </p>
       <button type="button" className="btn-primary" onClick={submit} disabled={!canSubmit(target, typed)}>

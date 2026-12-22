@@ -1,90 +1,125 @@
 @import "tailwindcss";
 
-/* C안 "도장판": 연보라 바탕, 보라 강조, 도장 빨강·주황·초록. 밝은 화면 하나만 쓴다. */
+/* "퇴근 건물". 뜻은 docs/specs/design.md, 쓰는 법은 docs/modules.md */
 :root {
-  --bg: #f3f1ff;
-  --surface: #ffffff;
-  --accent: #5b3df5;
-  --accent-text: #ffffff;
-  --text-primary: #1c1b2e;
-  --text-muted: #5d5a78;
-  --danger: #d63a28;
-  --success: #12865a;
-  --border: #dcd8f0;
-  --stamp: #ff6b57;
-  --gold: #ffb930;
-  --mint: #1fb57a;
-  --lilac: #8d7cf0;
+  /* 늘 같은 색 */
+  --ink: #1e2550;
+  --night: #1e2a6b;
+  --sky-1: #2a3b8c;
+  --sky-2: #7a5fc0;
+  --sky-3: #ff9a76;
+  --lamp: #ffd23f;
+  --danger: #ff4d5e;
+  --exit: #27a567;
+  --floor: #f3dfc1;
+  --desk: #b57b5a;
+
+  /* 바탕에 따라 바뀌는 색 */
+  --bg: #ffffff;
+  --fg: var(--ink);
+  --muted: #555c85;
+  --line: #d9ddee;
+  --surface: #f3f5fc;
+  --danger-ink: #c62839;
+  --exit-ink: #15703f;
+  --focus: #3b57d6;
+}
+
+/* GameShell tone="night" 안쪽 */
+[data-tone="night"] {
+  --bg: var(--night);
+  --fg: #ffffff;
+  --muted: #c8cff2;
+  --line: #4a589f;
+  --surface: #2a3780;
+  --danger-ink: #ffa3ac;
+  --exit-ink: #7fe0ae;
+  --focus: var(--lamp);
 }
 
 @theme inline {
-  --color-bg: var(--bg);
-  --color-surface: var(--surface);
-  --color-accent: var(--accent);
-  --color-accent-text: var(--accent-text);
-  --color-text-primary: var(--text-primary);
-  --color-text-muted: var(--text-muted);
+  --color-ink: var(--ink);
+  --color-night: var(--night);
+  --color-lamp: var(--lamp);
   --color-danger: var(--danger);
-  --color-success: var(--success);
-  --color-border: var(--border);
-  --color-stamp: var(--stamp);
-  --color-gold: var(--gold);
-  --color-mint: var(--mint);
-  --color-lilac: var(--lilac);
-  --font-display: var(--font-gasoek), system-ui, sans-serif;
+  --color-exit: var(--exit);
+  --color-floor: var(--floor);
+  --color-desk: var(--desk);
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-surface: var(--surface);
+  --color-danger-ink: var(--danger-ink);
+  --color-exit-ink: var(--exit-ink);
+  --font-display: var(--font-jua), system-ui, sans-serif;
 }
 
+/* 화면에 하나만 두는 주 버튼 */
 @utility btn-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   min-height: 3.5rem;
   width: 100%;
   border-radius: 0.875rem;
-  background: var(--accent);
-  color: var(--accent-text);
+  background: var(--lamp);
+  color: var(--ink);
   padding: 0.75rem 1rem;
-  font-size: 1.125rem;
-  font-weight: 800;
+  font-family: var(--font-jua), system-ui, sans-serif;
+  font-size: 1.3125rem;
+  line-height: 1.2;
+  text-align: center;
   cursor: pointer;
-  transition: transform 0.1s;
+  transition: transform 0.12s;
   &:active:not(:disabled) {
-    transform: scale(0.97);
+    transform: scale(0.98);
   }
   &:disabled {
-    opacity: 0.5;
+    background: var(--surface);
+    color: var(--muted);
     cursor: default;
   }
 }
 
 @utility btn-secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   min-height: 3rem;
   width: 100%;
   border-radius: 0.875rem;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text-primary);
-  padding: 0.75rem 1rem;
-  font-size: 0.875rem;
-  font-weight: 700;
+  border: 2px solid var(--line);
+  background: transparent;
+  color: var(--fg);
+  padding: 0.5rem 1rem;
+  font-family: var(--font-jua), system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.3;
+  text-align: center;
   cursor: pointer;
   &:disabled {
-    opacity: 0.5;
+    color: var(--muted);
+    border-style: dashed;
     cursor: default;
   }
 }
 
+/* 바탕과 살짝 구분되는 면. 겹쳐 쓰지 않는다. */
 @utility card {
-  border-radius: 1.25rem;
-  border: 1px solid #ebe8f8;
+  border-radius: 1rem;
   background: var(--surface);
   padding: 1.125rem;
 }
 
+/* 입력칸은 밤 화면에서도 흰 바탕 */
 @utility field {
   min-height: 3rem;
   width: 100%;
   border-radius: 0.75rem;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text-primary);
+  border: 2px solid #8a91b8;
+  background: #ffffff;
+  color: var(--ink);
   padding: 0.5rem 0.75rem;
   font-size: 1rem;
 }
@@ -95,59 +130,39 @@ html {
 
 body {
   background: var(--bg);
-  color: var(--text-primary);
+  color: var(--fg);
   font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  line-height: 1.5;
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
 
-/* 도장이 "쾅" 찍히는 연출 */
-@keyframes stamp-thud {
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* StampLine: 창문 불이 꺼진다 */
+@keyframes lights-out {
   from {
-    transform: scale(2.2) rotate(-30deg);
-    opacity: 0;
+    opacity: 1;
   }
 }
 
-@keyframes stamp-big {
-  from {
-    transform: scale(3) rotate(-40deg);
-    opacity: 0;
+@utility animate-lights-out {
+  opacity: 0;
+  animation: lights-out 0.25s 0.5s ease-out backwards;
+}
+
+/* 걷는 인물의 다리(components/office/Person) */
+@keyframes office-step {
+  50% {
+    transform: translateY(-3px);
   }
 }
 
-@keyframes pop-up {
-  from {
-    transform: translateY(24px);
-    opacity: 0;
-  }
-}
-
-@utility stamp {
-  display: grid;
-  place-items: center;
-  border-radius: 9999px;
-  background: var(--stamp);
-  color: #fff;
-  /* 작은 글씨라 제목 글꼴 대신 기기 글꼴 굵게 */
-  font-weight: 900;
-  letter-spacing: -0.02em;
-  transform: rotate(-12deg);
-  box-shadow:
-    inset 0 0 0 3px #fff,
-    0 0 0 2px var(--stamp);
-}
-
-@utility animate-thud {
-  animation: stamp-thud 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both;
-}
-
-@utility animate-stamp-big {
-  animation: stamp-big 0.55s 0.15s cubic-bezier(0.3, 1.5, 0.5, 1) both;
-}
-
-@utility animate-pop-up {
-  animation: pop-up 0.3s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+@utility animate-step {
+  animation: office-step 0.24s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -156,6 +171,7 @@ body {
   *::after {
     animation-duration: 0.01ms !important;
     animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }

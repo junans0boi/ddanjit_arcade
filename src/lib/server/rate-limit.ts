@@ -15,7 +15,7 @@ const DDL = `
 `;
 
 export interface DailyLimit {
-  /** 기능 이름. 예: "lunch:create" */
+  /** 기능 이름. 예: "nunchi:vote" */
   scope: string;
   /** 제한 대상. 보통 IP 해시 (원문 IP를 넣지 않는다) */
   key: string;

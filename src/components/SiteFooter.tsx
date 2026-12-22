@@ -11,16 +11,13 @@ const LINKS = [
   ["/contact", "문의"],
 ] as const;
 
-/** 모든 화면의 공통 푸터. 진행 화면(…/play)에서는 문항에 집중하도록 숨긴다. */
+/** 모든 화면의 공통 푸터. 게임 화면은 높이가 화면 전체라 스크롤해야 보인다. */
 export function SiteFooter() {
-  const pathname = usePathname();
-  if (pathname.endsWith("/play")) return null;
-
-  const wide = pathname === "/";
+  const wide = usePathname() === "/";
 
   return (
     <footer
-      className={`mx-auto mt-12 w-full max-w-xl border-t border-border px-5 py-8 text-xs text-text-muted ${wide ? "lg:max-w-6xl lg:px-12" : ""}`}
+      className={`mx-auto mt-10 w-full max-w-xl border-t border-line px-5 py-8 text-sm text-muted ${wide ? "lg:max-w-6xl lg:px-10" : ""}`}
     >
       <nav aria-label="사이트 정보">
         <ul className="flex flex-wrap gap-x-4">

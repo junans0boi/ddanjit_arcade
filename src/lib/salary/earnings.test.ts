@@ -43,7 +43,7 @@ test("잘못된 입력을 거른다", () => {
 });
 
 test("저장값 읽기와 금액 표기", () => {
-  assert.deepEqual(parseSaved(JSON.stringify(day)), day);
-  for (const raw of ["", "{", "null", "{}", '{"monthly":-1}']) assert.equal(parseSaved(raw), null);
+  assert.deepEqual(parseSaved({ ...day }), day);
+  for (const data of [null, "", 3, {}, { monthly: -1 }]) assert.equal(parseSaved(data), null);
   assert.equal(formatWon(1_234_567.9), "₩1,234,567");
 });

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function SalaryRulesPage() {
   return (
-    <PolicyPage title="월급 실시간 계산기 사용법">
+    <PolicyPage title="월급 실시간 계산기 사용법" back="/salary">
       <p>
         <Link href="/salary">월급 시계</Link>는 월급, 출근·퇴근 시각, 한 달 근무일을 넣으면 오늘 일하며 번 돈을 초
         단위로 보여 줍니다.
