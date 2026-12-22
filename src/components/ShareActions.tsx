@@ -1,179 +1,173 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { CopyButton, SECONDARY_BUTTON } from "@/components/CopyButton";
+import { useEffect, useState } from "react";
+import { Modal } from "@/components/Modal";
 import { track } from "@/lib/analytics/track";
 import type { CardSpec } from "@/lib/card/layout";
 import { renderCard } from "@/lib/card/render";
+import type { GameSlug } from "@/lib/games";
 import { copyText } from "@/lib/share/clipboard";
 
-interface Prepared {
-  key: string;
-  file: File;
-  dataUrl: string;
-}
-
-async function prepare(key: string, fileName: string): Promise<Prepared> {
-  const canvas = await renderCard(JSON.parse(key) as CardSpec);
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
-  if (!blob) throw new Error("failed to encode card");
-  return {
-    key,
-    file: new File([blob], `${fileName}.png`, { type: "image/png" }),
-    // 인앱 브라우저의 "길게 눌러 저장"은 blob 주소보다 data 주소가 잘 된다.
-    dataUrl: canvas.toDataURL("image/png"),
-  };
+export interface ShareActionsProps {
+  /** 측정에 쓸 게임 이름 */
+  slug: GameSlug;
+  /** 결과 글 3~4줄. 주소는 넣지 않는다. 끝에 url이 한 줄로 붙는다. */
+  text: string;
+  /** "/kaltoe?d=12&s=14"처럼 사이트 안 주소. 도전 값을 실을 수 있다. */
+  url: string;
+  /** 있으면 "이미지로 저장"이 생긴다. */
+  card?: CardSpec;
 }
 
 const isAbort = (error: unknown) => error instanceof DOMException && error.name === "AbortError";
 
-export interface ShareActionsProps {
-  card: CardSpec;
-  /** 공유·복사할 주소. "/quiz"처럼 써도 된다. 비밀 키가 든 주소를 넣지 않는다. */
-  shareUrl: string;
-  shareText?: string;
-  /** 저장 파일 이름(확장자 제외) */
-  fileName?: string;
-  /** 측정에 쓸 콘텐츠 이름. 비우면 현재 주소에서 정한다. */
-  slug?: string;
-  /** 이모지 격자 같은 결과 글. 있으면 "결과 복사" 버튼이 생기고 끝에 주소가 붙는다. */
-  resultText?: string;
-}
-
-/** 카드 저장 · 공유하기 · 링크 복사 · 결과 복사 */
-export function ShareActions({ card, shareUrl, shareText, fileName = "ddanjit", slug, resultText }: ShareActionsProps) {
-  const key = JSON.stringify(card);
-  const [prepared, setPrepared] = useState<Prepared | null>(null);
-  const [failedKey, setFailedKey] = useState<string | null>(null);
-  const [showImage, setShowImage] = useState(false);
-  const [saved, setSaved] = useState(false);
+/** 공유하기(기기 공유 창, 없으면 복사) · 글 복사 · 이미지로 저장 */
+export function ShareActions({ slug, text, url, card }: ShareActionsProps) {
   const [message, setMessage] = useState("");
-  const closeButton = useRef<HTMLButtonElement>(null);
+  const [manual, setManual] = useState<string | null>(null);
+  const [showCard, setShowCard] = useState(false);
 
-  // 공유 창은 누른 직후에만 열 수 있어 카드를 미리 만들어 둔다.
-  useEffect(() => {
-    let cancelled = false;
-    prepare(key, fileName).then(
-      (result) => !cancelled && setPrepared(result),
-      () => !cancelled && setFailedKey(key),
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [key, fileName]);
+  const full = () => `${text}\n${new URL(url, window.location.origin).href}`;
 
-  useEffect(() => {
-    if (!showImage) return;
-    closeButton.current?.focus();
-    const onKeyDown = (event: KeyboardEvent) => event.key === "Escape" && setShowImage(false);
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [showImage]);
-
-  const ready = prepared?.key === key ? prepared : null;
-  const failed = failedKey === key;
-
-  function markSaved() {
-    setSaved(true);
-    track("save", slug);
-  }
-
-  async function save() {
-    if (!ready) return;
-    const data = { files: [ready.file] };
-    if (navigator.canShare?.(data)) {
-      try {
-        await navigator.share(data);
-        markSaved();
-        return;
-      } catch (error) {
-        if (isAbort(error)) return;
-      }
+  async function copy() {
+    if (await copyText(full())) {
+      setMessage("복사했어요. 단톡방에 붙여 넣으세요.");
+      setManual(null);
+      track("share", slug);
+    } else {
+      setMessage("복사가 막혀 있어요. 아래 글을 길게 눌러 복사해 주세요.");
+      setManual(full());
     }
-    setShowImage(true);
-    markSaved();
   }
-
-  const absoluteUrl = () => new URL(shareUrl, window.location.origin).href;
 
   async function share() {
-    const url = absoluteUrl();
     if (navigator.share) {
       try {
-        await navigator.share({ url, text: shareText });
+        // url을 따로 넘기면 글을 버리는 앱이 있어 글 하나로 보낸다.
+        await navigator.share({ text: full() });
         track("share", slug);
         return;
       } catch (error) {
         if (isAbort(error)) return;
       }
     }
-    if (await copyText(url)) {
-      setMessage("링크를 복사했어요. 원하는 곳에 붙여 넣어 주세요.");
-      track("share", slug);
-    } else {
-      setMessage(`아래 주소를 길게 눌러 복사해 주세요. ${url}`);
-    }
+    await copy();
   }
 
-  async function copyResult() {
-    const text = `${resultText}\n${absoluteUrl()}`;
-    if (await copyText(text)) {
-      setMessage("결과를 복사했어요.");
-      track("share", slug);
-    } else {
-      setMessage(text);
+  return (
+    <div className="flex flex-col gap-2.5">
+      <button type="button" onClick={share} className="btn-primary">
+        공유하기
+      </button>
+      <div className={card ? "grid grid-cols-2 gap-2.5" : undefined}>
+        <button type="button" onClick={copy} className="btn-secondary">
+          글 복사
+        </button>
+        {card && (
+          <button type="button" onClick={() => setShowCard(true)} className="btn-secondary">
+            이미지로 저장
+          </button>
+        )}
+      </div>
+      <p className="min-h-6 text-center text-sm text-muted" aria-live="polite">
+        {message}
+      </p>
+      {manual !== null && (
+        <textarea
+          readOnly
+          rows={5}
+          value={manual}
+          aria-label="공유할 글"
+          onFocus={(event) => event.target.select()}
+          className="field"
+        />
+      )}
+      {card && (
+        <Modal
+          open={showCard}
+          onClose={() => setShowCard(false)}
+          label="카드 이미지"
+          className="m-auto max-h-[94dvh] w-[min(24rem,calc(100vw-1.5rem))] overflow-y-auto rounded-2xl p-4"
+        >
+          <CardView card={card} slug={slug} onClose={() => setShowCard(false)} />
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+/** 카드는 창을 열 때 기기 안에서 그린다. */
+function CardView({ card, slug, onClose }: { card: CardSpec; slug: GameSlug; onClose: () => void }) {
+  const [image, setImage] = useState<{ file: File; dataUrl: string } | "failed" | null>(null);
+  const key = JSON.stringify(card);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function draw() {
+      const canvas = await renderCard(JSON.parse(key) as CardSpec);
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+      if (!blob) throw new Error("failed to encode card");
+      return {
+        file: new File([blob], `ddanjit-${slug}.png`, { type: "image/png" }),
+        // 인앱 브라우저의 "길게 눌러 저장"은 blob 주소보다 data 주소가 잘 된다.
+        dataUrl: canvas.toDataURL("image/png"),
+      };
+    }
+    draw().then(
+      (result) => !cancelled && setImage(result),
+      () => !cancelled && setImage("failed"),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [key, slug]);
+
+  const ready = image !== null && image !== "failed" ? image : null;
+  const canShare = ready !== null && navigator.canShare?.({ files: [ready.file] }) === true;
+
+  async function shareImage() {
+    if (!ready) return;
+    try {
+      await navigator.share({ files: [ready.file] });
+      track("save", slug);
+    } catch {
+      // 닫았거나 막혔다. 이미지는 그대로 보이므로 길게 눌러 저장할 수 있다.
     }
   }
 
   return (
     <div className="flex flex-col gap-3">
-      <button
-        type="button"
-        onClick={save}
-        disabled={!ready}
-        className="btn-primary"
-      >
-        {failed ? "카드를 만들지 못했어요" : ready ? "카드 저장" : "카드 만드는 중…"}
-      </button>
-      <div className="grid grid-cols-2 gap-3">
-        <button type="button" onClick={share} className={SECONDARY_BUTTON}>
-          공유하기
-        </button>
-        <CopyButton text={shareUrl} onCopy={() => track("share", slug)} />
+      <div className="grid aspect-4/5 place-items-center overflow-hidden rounded-xl bg-surface">
+        {ready ? (
+          // eslint-disable-next-line @next/next/no-img-element -- 기기에서 만든 data 주소
+          <img src={ready.dataUrl} alt={[card.eyebrow, card.title, card.score].filter(Boolean).join(", ")} />
+        ) : (
+          <p role="status" className="text-muted">
+            {image === "failed" ? "이미지를 만들지 못했어요." : "그리는 중…"}
+          </p>
+        )}
       </div>
-
-      {resultText && (
-        <button type="button" onClick={copyResult} className={SECONDARY_BUTTON}>
-          결과 복사
+      <p className="text-center text-sm text-muted">이미지를 길게 눌러도 저장돼요.</p>
+      <div className="grid grid-cols-2 gap-2.5">
+        <button type="button" onClick={onClose} className="btn-secondary min-h-14">
+          닫기
         </button>
-      )}
-
-      <p className="text-center text-sm break-all text-text-muted" aria-live="polite">
-        {message || (saved ? "카드를 보낼 때 링크도 함께 붙여 주세요." : "")}
-      </p>
-
-      {showImage && ready && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="카드 이미지"
-          className="fixed inset-0 z-50 flex flex-col items-center gap-3 overflow-y-auto bg-bg p-4"
-        >
-          <p className="text-center font-bold">이미지를 길게 눌러 저장해 주세요</p>
-          {/* eslint-disable-next-line @next/next/no-img-element -- 기기에서 만든 data 주소 */}
-          <img src={ready.dataUrl} alt={card.title} className="max-h-[65dvh] w-auto rounded-lg border border-border" />
-          <p className="text-center text-sm text-text-muted">카드를 보낼 때 링크도 함께 붙여 주세요.</p>
-          <div className="flex w-full max-w-sm flex-col gap-2">
-            <CopyButton text={shareUrl} onCopy={() => track("share", slug)} />
-            <a href={ready.dataUrl} download={ready.file.name} className={`${SECONDARY_BUTTON} text-center`}>
-              파일로 내려받기
-            </a>
-            <button ref={closeButton} type="button" onClick={() => setShowImage(false)} className={SECONDARY_BUTTON}>
-              닫기
-            </button>
-          </div>
-        </div>
-      )}
+        {canShare ? (
+          <button type="button" onClick={shareImage} className="btn-primary">
+            저장·보내기
+          </button>
+        ) : (
+          <a
+            href={ready?.dataUrl}
+            download={ready?.file.name}
+            aria-disabled={!ready}
+            onClick={() => ready && track("save", slug)}
+            className="btn-primary"
+          >
+            내려받기
+          </a>
+        )}
+      </div>
     </div>
   );
 }

@@ -1,28 +1,24 @@
-/** 1080×1920 카드의 글자 배치. 캔버스 없이 계산해 테스트할 수 있다. */
+/** 1080×1350 카드의 글자 배치. 캔버스 없이 계산해 테스트할 수 있다. */
 
 export interface CardSpec {
-  /** 가장 크게 보이는 문구 */
+  /** 가장 크게 보이는 문구. 예: "정시 퇴근", "분당 320타" */
   title: string;
-  /** 제목 위 작은 문구. 예: "당신의 유형" */
+  /** 제목 위 작은 문구. 예: "칼퇴 12호" */
   eyebrow?: string;
-  emoji?: string;
-  /** 점수 문구. 예: "분당 320타" */
+  /** 제목 아래 한두 줄. 예: "14걸음, 1번 들킴" */
   score?: string;
+  /** 더 작은 설명 */
   description?: string;
-  /** 한 줄 일침 */
-  punchline?: string;
-  /** 대표색 #RRGGBB. 비우거나 형식이 틀리면 기본 강조색 */
-  color?: string;
 }
 
 export const CARD_WIDTH = 1080;
-export const CARD_HEIGHT = 1920;
-/** 본문은 이 사이에만 그린다. 아래는 링크 스티커 자리 */
-export const CONTENT_TOP = 330;
-export const CONTENT_BOTTOM = 1500;
-export const MAX_TEXT_WIDTH = 900;
+export const CARD_HEIGHT = 1350;
+/** 글은 하늘에만 놓는다. 위는 사이트 이름, 아래는 건물 자리 */
+export const CONTENT_TOP = 180;
+export const CONTENT_BOTTOM = 885;
+export const MAX_TEXT_WIDTH = 920;
 
-export const CARD_COLORS = { bg: "#0D0D0D", text: "#F5F5F5", muted: "#A3A3A3", accent: "#91A7FF" };
+export const CARD_COLORS = { text: "#FFFFFF", lamp: "#FFD23F" };
 
 /** x는 가운데, y는 줄의 세로 중앙 */
 export interface TextOp {
@@ -30,11 +26,12 @@ export interface TextOp {
   x: number;
   y: number;
   size: number;
-  weight: number;
+  /** 제목 글꼴(Jua)이면 true, 본문 글꼴이면 false */
+  display: boolean;
   color: string;
 }
 
-export type Measure = (text: string, size: number, weight: number) => number;
+export type Measure = (text: string, size: number, display: boolean) => number;
 
 const segmenter = new Intl.Segmenter("ko", { granularity: "grapheme" });
 const graphemes = (text: string) => Array.from(segmenter.segment(text), (part) => part.segment);
@@ -75,18 +72,17 @@ interface Block {
   place: (top: number) => TextOp[];
 }
 
-const GAP = 44;
+const GAP = 32;
 const SCALES = [1, 0.9, 0.8, 0.7, 0.6];
 
 function build(spec: CardSpec, measure: Measure, scale: number): { blocks: Block[]; truncated: boolean } {
-  const accent = /^#[0-9a-f]{6}$/i.test(spec.color ?? "") ? spec.color! : CARD_COLORS.accent;
   const blocks: Block[] = [];
   let truncated = false;
 
-  const text = (value: string | undefined, size: number, weight: number, color: string, maxLines: number) => {
+  const text = (value: string | undefined, size: number, display: boolean, color: string, maxLines: number) => {
     if (!value?.trim()) return;
     const fontSize = Math.round(size * scale);
-    const width = (line: string) => measure(line, fontSize, weight);
+    const width = (line: string) => measure(line, fontSize, display);
     let lines = wrapText(value, MAX_TEXT_WIDTH, width);
     if (lines.length > maxLines) {
       truncated = true;
@@ -104,18 +100,16 @@ function build(spec: CardSpec, measure: Measure, scale: number): { blocks: Block
           x: CARD_WIDTH / 2,
           y: top + lineHeight * (i + 0.5),
           size: fontSize,
-          weight,
+          display,
           color,
         })),
     });
   };
 
-  text(spec.eyebrow, 44, 700, accent, 2);
-  text(spec.emoji, 180, 400, CARD_COLORS.text, 1);
-  text(spec.title, 96, 800, CARD_COLORS.text, 3);
-  text(spec.score, 52, 700, accent, 2);
-  text(spec.description, 42, 400, CARD_COLORS.muted, 6);
-  text(spec.punchline, 54, 800, accent, 3);
+  text(spec.eyebrow, 56, true, CARD_COLORS.text, 2);
+  text(spec.title, 140, true, CARD_COLORS.lamp, 3);
+  text(spec.score, 64, true, CARD_COLORS.text, 2);
+  text(spec.description, 42, false, CARD_COLORS.text, 3);
 
   return { blocks, truncated };
 }
