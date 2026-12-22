@@ -1,0 +1,12 @@
+/* 사원증이 목걸이에 걸려 한 번 흔들린다 */
+.badge {
+  transform-origin: 50% -3rem;
+  animation: swing 0.25s ease-out;
+}
+
+@keyframes swing {
+  from {
+    transform: translateY(-1.5rem) rotate(-3deg);
+    opacity: 0;
+  }
+}
