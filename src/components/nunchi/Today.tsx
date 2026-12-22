@@ -167,7 +167,7 @@ function SendNotice({ answer, status, onRetry }: { answer: Answer; status: SendS
       <p>
         {status === "wrong-day"
           ? "기기 날짜가 한국 시간과 달라 답을 보내지 못했어요. 날짜 설정을 확인해 주세요."
-          : "답이 아직 집계에 들어가지 못했어요. 이 기기에는 남아 있어요."}
+          : "답이 들어갔는지 확인하지 못했어요. 이 기기에는 남아 있어요."}
       </p>
       <button type="button" onClick={onRetry} className="btn-secondary">
         다시 보내기

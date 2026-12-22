@@ -176,7 +176,7 @@ function Verdict({ answer, result }: { answer: Answer | null; result: OpenResult
       {line}
       {hit !== null && <span className="block text-sm text-muted">맞힌 사람은 {hit}%예요.</span>}
       {!answer.sent && (
-        <span className="block text-sm text-muted">내 답은 전송되지 않아 이 숫자에는 없어요.</span>
+        <span className="block text-sm text-muted">내 답은 이 숫자에 들어가지 않았을 수 있어요.</span>
       )}
     </p>
   );
