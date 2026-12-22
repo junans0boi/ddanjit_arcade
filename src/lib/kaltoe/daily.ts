@@ -11,7 +11,7 @@ const FIRST_MONDAY = "2026-12-21";
 
 export interface Daily {
   date: string;
-  /** 1호부터. 1호보다 앞선 날은 0 이하이고 화면에서는 "연습 판"이라 부른다. */
+  /** 1호부터. 1호보다 앞선 날은 0 이하이고 화면에서는 "맛보기 판"이라 부른다. */
   no: number;
   puzzle: Puzzle;
   /** 최단 걸음 */

@@ -208,7 +208,7 @@ function Play({ daily, isToday, day, guided, challenge, onStart, onToday }: Play
   const guide = guided || scene ? null : guideFor(daily, state, day.caught);
 
   return (
-    <div ref={root} tabIndex={-1} className="flex flex-col gap-3 outline-none!">
+    <div ref={root} tabIndex={-1} className="flex flex-col gap-3 outline-none! [@media(max-height:600px)]:gap-1">
       <p className="sr-only" aria-live="polite">
         {scene?.bubble
           ? `들켰어요. ${GUARD_NAMES[scene.bubble.guard]}: ${scene.bubble.line} 처음 자리로 돌아가요.`
@@ -255,7 +255,7 @@ function Play({ daily, isToday, day, guided, challenge, onStart, onToday }: Play
           <div className="mx-auto grid w-full max-w-md grid-cols-2 gap-2.5">
             <button
               type="button"
-              className="btn-secondary min-h-14"
+              className="btn-secondary min-h-14 [@media(max-height:600px)]:min-h-11"
               disabled={state.steps === 0 || scene !== null}
               onMouseDown={(event) => event.preventDefault()}
               onClick={goBack}
@@ -264,7 +264,7 @@ function Play({ daily, isToday, day, guided, challenge, onStart, onToday }: Play
             </button>
             <button
               type="button"
-              className="btn-secondary min-h-14"
+              className="btn-secondary min-h-14 [@media(max-height:600px)]:min-h-11"
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => move("wait")}
             >
@@ -291,7 +291,7 @@ function guideFor({ puzzle }: Daily, state: State, caught: number): { text: stri
     return { text: "옆 칸을 눌러 한 걸음 가 보세요.", finger: finger ?? undefined };
   }
   if (state.steps <= 2 && caught === 0) {
-    return { text: "빗금은 곧 보이는 칸, 밟으면 들켜요." };
+    return { text: "빗금은 곧 부장님이 볼 칸이에요." };
   }
   return state.hasBag ? null : { text: "가방부터 챙기고, 문으로 나가요.", finger: puzzle.bag };
 }

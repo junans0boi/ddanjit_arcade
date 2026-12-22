@@ -87,7 +87,7 @@ export function Result({ daily, isToday, day, steps, challenge, focus, onRetry, 
       <ShareActions
         slug="kaltoe"
         {...share}
-        card={{ eyebrow: titleOf(no), title: grade, score: `${score.steps}걸음, ${caughtText(score.caught)}` }}
+        card={{ eyebrow: titleOf(no), title: grade, score: `${score.steps}걸음 (최단 ${best}), ${caughtText(score.caught)}` }}
       />
 
       {isToday ? (

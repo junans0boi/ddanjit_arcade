@@ -1,3 +1,4 @@
+import { caughtLine } from "../../content/kaltoe/lines.ts";
 import { numberOf } from "./daily.ts";
 import { isBetter, type Score } from "./record.ts";
 
@@ -11,13 +12,20 @@ export function gradeOf(steps: number, best: number): "칼퇴" | "정시 퇴근"
 
 export const caughtText = (caught: number): string => (caught === 0 ? "한 번도 안 들킴" : `${caught}번 들킴`);
 
-export const titleOf = (no: number): string => (no >= 1 ? `칼퇴 ${no}호` : "칼퇴 연습 판");
+export const titleOf = (no: number): string => (no >= 1 ? `칼퇴 ${no}호` : "칼퇴 맛보기 판");
 
 /** 공유할 글과 주소. 길은 알려 주지 않는다. */
 export function shareOf(date: string, score: Score, best: number): { text: string; url: string } {
   const no = numberOf(date);
   return {
-    text: `[딴짓오락실] ${titleOf(no)}\n${gradeOf(score.steps, best)}\n${score.steps}걸음, ${caughtText(score.caught)}`,
+    text: [
+      `[딴짓오락실] ${titleOf(no)}`,
+      `${score.steps}걸음 (최단 ${best}), ${caughtText(score.caught)}`,
+      score.caught > 0 && `“${caughtLine(no, score.caught)}”`,
+      score.steps <= best ? "이보다 빠른 길은 없어요. 비길 수는 있어요." : "더 빨리 나갈 사람?",
+    ]
+      .filter(Boolean)
+      .join("\n"),
     url: no >= 1 ? `/kaltoe?d=${no}&s=${score.steps}&c=${score.caught}` : "/kaltoe",
   };
 }

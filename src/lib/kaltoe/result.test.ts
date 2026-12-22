@@ -13,7 +13,11 @@ test("등급은 최단과의 차이로 정한다", () => {
 
 test("공유 글과 도전 링크", () => {
   const { text, url } = shareOf("2027-01-06", { steps: 14, caught: 1 }, 12);
-  assert.equal(text, "[딴짓오락실] 칼퇴 12호\n정시 퇴근\n14걸음, 1번 들킴");
+  assert.equal(text, `[딴짓오락실] 칼퇴 12호\n14걸음 (최단 12), 1번 들킴\n“${caughtLine(12, 1)}”\n더 빨리 나갈 사람?`);
+  assert.equal(
+    shareOf("2027-01-06", { steps: 12, caught: 0 }, 12).text,
+    "[딴짓오락실] 칼퇴 12호\n12걸음 (최단 12), 한 번도 안 들킴\n이보다 빠른 길은 없어요. 비길 수는 있어요.",
+  );
   assert.equal(url, "/kaltoe?d=12&s=14&c=1");
   assert.deepEqual(parseChallenge(url.slice(url.indexOf("?")), "2027-01-06"), { no: 12, steps: 14, caught: 1 });
   assert.equal(shareOf("2026-12-22", { steps: 14, caught: 0 }, 14).url, "/kaltoe");
