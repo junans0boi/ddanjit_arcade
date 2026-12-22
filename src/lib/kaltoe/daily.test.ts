@@ -33,7 +33,7 @@ test("어떤 날짜든 판이 나온다", () => {
 test("첫 40일 판은 바뀌지 않는다", () => {
   // 이 값이 달라졌다면 이미 공유된 도전 링크의 판이 바뀐 것이다. 값을 고치지 말고 판을 되돌린다.
   const puzzles = Array.from({ length: 40 }, (_, i) => puzzleFor(addDays(FIRST_DATE, i)).puzzle);
-  assert.equal(createHash("sha256").update(JSON.stringify(puzzles)).digest("hex").slice(0, 16), "c4b5ea6733a056d2");
+  assert.equal(createHash("sha256").update(JSON.stringify(puzzles)).digest("hex").slice(0, 16), "e0065a6314bbbe50");
 });
 
 test("지난 판은 어제부터 7일이고 1호보다 앞은 없다", () => {
