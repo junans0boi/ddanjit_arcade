@@ -43,12 +43,24 @@ export function useExitGuard(guard: boolean) {
       }
     };
     const onBeforeUnload = (event: BeforeUnloadEvent) => event.preventDefault();
+    // 푸터처럼 게임 밖에 있는 앱 안 링크. 앱 안 이동에는 beforeunload가 뜨지 않는다.
+    const onClick = (event: MouseEvent) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href^="/"]') : null;
+      if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
+      event.preventDefault();
+      setLeaving(link.getAttribute("href"));
+    };
 
     window.addEventListener("popstate", onPopState);
-    if (guard) window.addEventListener("beforeunload", onBeforeUnload);
+    if (guard) {
+      window.addEventListener("beforeunload", onBeforeUnload);
+      document.addEventListener("click", onClick, true);
+    }
     return () => {
       window.removeEventListener("popstate", onPopState);
       window.removeEventListener("beforeunload", onBeforeUnload);
+      document.removeEventListener("click", onClick, true);
     };
   }, [guard]);
 
