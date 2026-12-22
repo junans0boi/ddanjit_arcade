@@ -32,7 +32,10 @@ export function Modal({
     <dialog
       ref={ref}
       aria-label={label}
-      onClose={onClose}
+      // close 이벤트는 늦게 온다. 그사이 다시 열렸으면 무시한다.
+      onClose={(event) => {
+        if (!event.currentTarget.open) onClose();
+      }}
       className={`max-h-none max-w-none bg-bg text-fg backdrop:bg-ink/70 ${className}`}
     >
       {open && children}

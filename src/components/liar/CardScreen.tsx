@@ -1,82 +1,84 @@
 "use client";
 
 import { useState } from "react";
+import { Heading } from "@/components/liar/Heading";
 import { HoldToReveal } from "@/components/liar/HoldToReveal";
-import { cardFor, type Round } from "@/lib/liar/game";
+import { afterLook, cardFor, defaultName, type Look, type Round } from "@/lib/liar/game";
 
-/** 이름 고르기 → 누르고 있는 동안 카드 보기. 모두 확인하면 토론으로 넘어간다. 광고를 두지 않는다. */
+/** 제시어 아래 한 줄 */
+export const cardHint = (round: Round) =>
+  round.foolWord === null ? "라이어가 눈치 못 채게 설명해요" : "내가 라이어일 수도 있어요";
+
+/** 폰을 받은 순서대로 카드를 본다. 마지막 사람이 손을 떼면 토론으로 넘어간다. 광고를 두지 않는다. */
 export function CardScreen({ names, round, onDone }: { names: string[]; round: Round; onDone: () => void }) {
-  const [player, setPlayer] = useState<number | null>(null);
-  const [seen, setSeen] = useState<ReadonlySet<number>>(new Set());
-  const [revealed, setRevealed] = useState(false);
-  const category = <p className="text-sm text-muted">카테고리 · {round.categoryLabel}</p>;
+  const [turn, setTurn] = useState(0);
 
-  if (player === null) {
-    const left = names.length - seen.size;
-    return (
-      <section className="flex flex-col gap-4">
-        {category}
-        <p>자기 이름을 누르고 혼자만 카드를 확인하세요.</p>
-        <ul className="grid grid-cols-2 gap-3">
-          {names.map((name, i) => (
-            <li key={name}>
-              <button
-                type="button"
-                className="btn-secondary text-base"
-                onClick={() => {
-                  setRevealed(false);
-                  setPlayer(i);
-                }}
-              >
-                {name}
-                {seen.has(i) && <span className="block text-xs font-normal text-exit-ink">✓ 확인함</span>}
-              </button>
-            </li>
-          ))}
-        </ul>
-        <button type="button" className="btn-primary" disabled={left > 0} onClick={onDone}>
-          {left > 0 ? `아직 ${left}명이 확인하지 않았어요` : "모두 확인했어요. 토론 시작"}
-        </button>
-      </section>
-    );
+  // key로 화면을 통째로 새로 만들어 앞사람의 상태가 이어지지 않게 한다.
+  return (
+    <Turn
+      key={turn}
+      names={names}
+      turn={turn}
+      round={round}
+      onNext={() => (turn === names.length - 1 ? onDone() : setTurn(turn + 1))}
+    />
+  );
+}
+
+function Turn({
+  names,
+  turn,
+  round,
+  onNext,
+}: {
+  names: string[];
+  turn: number;
+  round: Round;
+  onNext: () => void;
+}) {
+  const [seen, setSeen] = useState(false);
+  const [tooShort, setTooShort] = useState(false);
+  const isLast = turn === names.length - 1;
+  const name = names[turn];
+  const hasName = name !== defaultName(turn);
+
+  function onHide(look: Look) {
+    const next = afterLook(look, isLast);
+    setTooShort(next === "again");
+    if (next === "again") return;
+    setSeen(true);
+    if (next === "discuss") onNext();
   }
 
-  const card = cardFor(round, player);
+  const covered = tooShort ? "조금 더 길게 누르고 있어요" : seen ? "잘 가렸어요" : "가려져 있어요";
+  const next = isLast ? "토론 시작" : `${names[turn + 1]}에게 넘기기`;
+  const waiting = isLast ? "마지막이에요. 손을 떼면 토론 시작" : "카드를 보면 넘길 수 있어요";
+
   return (
     <section className="flex flex-col gap-4">
-      {category}
-      <h2 className="text-xl font-bold">{names[player]} 님의 카드</h2>
-      <p>다른 사람이 화면을 못 보게 한 뒤 아래 버튼을 누르세요.</p>
-      <HoldToReveal
-        key={player}
-        onReveal={() => setRevealed(true)}
-        secret={
-          card.kind === "liar" ? (
-            <>
-              <p className="text-3xl font-extrabold text-danger-ink">당신은 라이어</p>
-              <p className="text-sm text-muted">제시어를 아는 척하며 알아내세요.</p>
-            </>
-          ) : (
-            <>
-              <p className="text-sm text-muted">제시어</p>
-              <p className="text-4xl font-extrabold">{card.word}</p>
-            </>
-          )
-        }
-      />
+      <div>
+        <p className="flex justify-between gap-4 text-muted">
+          <span>카테고리: {round.categoryLabel}</span>
+          <span>
+            {names.length}명 중 {turn + 1}번째
+          </span>
+        </p>
+        <Heading className="mt-2 text-4xl">{name} 차례</Heading>
+        <p className="mt-1">
+          {hasName ? `${name} 혼자만 보세요.` : `지금 폰을 든 사람이 ${name}이에요. 혼자만 보세요.`}
+        </p>
+      </div>
+
+      <HoldToReveal card={cardFor(round, turn)} hint={cardHint(round)} covered={covered} seen={seen} onHide={onHide} />
+
+      {/* 보기 버튼과 떨어진 자리에 두고 보기 전에는 꺼 둔다. 두 번 눌러도 다음 사람 카드가 열리지 않는다. */}
       <button
         type="button"
-        className="btn-secondary mt-4"
-        disabled={!revealed}
-        onClick={() => {
-          setSeen(new Set(seen).add(player));
-          setPlayer(null);
-        }}
+        className={seen ? "btn-primary" : "btn-secondary min-h-14"}
+        disabled={!seen}
+        onClick={onNext}
       >
-        확인했어요. 다음 사람에게 넘기기
-      </button>
-      <button type="button" className="min-h-11 text-sm text-muted underline" onClick={() => setPlayer(null)}>
-        이름 다시 고르기
+        {seen ? next : waiting}
       </button>
     </section>
   );

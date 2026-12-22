@@ -1,0 +1,26 @@
+/* 어제 결과를 여는 순간: 사람들이 한 명씩 자리를 잡고 숫자가 뜬다. 움직임 줄이기는 전역 설정이 끈다. */
+.arrive {
+  animation: arrive 0.2s calc(var(--i) * 60ms) ease-out backwards;
+}
+
+.appear {
+  animation: appear 0.2s 0.65s ease-out backwards;
+}
+
+.step {
+  animation: appear 0.18s ease-out;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

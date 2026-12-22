@@ -90,7 +90,7 @@ const [value, setValue, ready] = useStored("ddanjit:race", parse, 0);
 - 키는 `ddanjit:<기능>`. `ddanjit:v2`(출근부), `ddanjit:visit`, `ddanjit:disguise`는 공통이 쓴다. `localStorage`를 직접 부르지 않는다.
 
 ### `components/ShareActions` — 공유
-`slug`, `text`(3~4줄, 주소 없이), `url`(사이트 안 주소), `card?`. 기기 공유 창을 열고, 없으면 `text`와 주소를 복사한다. `share`·`save` 측정도 한다.
+`slug`, `text`(3~4줄, 주소 없이), `url`(사이트 안 주소), `card?`, `quiet?`(다른 주 단추가 있을 때). 기기 공유 창을 열고, 없으면 `text`와 주소를 복사한다. `share`·`save` 측정도 한다.
 `card`는 `{ title, eyebrow?, score?, description? }`(`lib/card/layout`). 주면 "이미지로 저장"이 생긴다.
 
 ### `components/Modal` — 겹치는 창

@@ -22,6 +22,10 @@ export function useExitGuard(guard: boolean) {
       window.history.pushState({ ...window.history.state, [MARK]: true }, "", window.location.href);
       armed.current = true;
     };
+    // 새로고침하면 지난 화면의 표시가 기록에 남는다. 지우지 않으면 첫 뒤로 가기를 앞으로 가기로 잘못 안다.
+    if (!armed.current && window.history.state?.[MARK]) {
+      window.history.replaceState({ ...window.history.state, [MARK]: undefined }, "", window.location.href);
+    }
     if (guard && !armed.current) arm();
 
     const onPopState = (event: PopStateEvent) => {
