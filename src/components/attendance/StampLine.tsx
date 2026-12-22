@@ -27,9 +27,9 @@ export function StampLine() {
       </svg>
       <span>
         <b className="block font-display text-lg font-normal">
-          {stamped ? "오늘 창문 불을 껐어요" : "오늘 창문은 아직 켜져 있어요"}
+          {stamped ? "오늘 창문 불을 껐어요" : "오늘의 칼퇴가 남아 있어요"}
         </b>
-        <span className="text-muted">이번 달 {monthCount}일 칼퇴</span>
+        <span className="text-muted">{monthCount > 0 ? `이번 달 칼퇴 ${monthCount}번` : "끝내면 홈 건물의 오늘 창문이 꺼져요"}</span>
       </span>
     </p>
   );

@@ -201,7 +201,7 @@ export function Building({ today, dates, monthCount, ...props }: BuildingProps) 
   };
 
   const label = today
-    ? `해 질 녘 회사 건물. 창문 하나가 하루예요. 이번 달 ${monthCount}일 칼퇴, 오늘 창은 ${
+    ? `해 질 녘 회사 건물. 창문 하나가 하루예요. 이번 달 칼퇴 ${monthCount}번, 오늘 창은 ${
         stamped.has(today) ? "꺼졌어요" : "켜져 있어요"
       }.`
     : "해 질 녘 회사 건물";
@@ -234,7 +234,7 @@ export function Building({ today, dates, monthCount, ...props }: BuildingProps) 
         fontSize="18"
         fontFamily="var(--font-jua), system-ui, sans-serif"
       >
-        {today ? `이번 달 ${monthCount}일 칼퇴` : "딴짓빌딩"}
+        {today && monthCount > 0 ? `이번 달 칼퇴 ${monthCount}번` : "딴짓빌딩"}
       </text>
 
       {/* 요일 */}
