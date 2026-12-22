@@ -71,19 +71,10 @@ export function secondsOfDay(date: Date): number {
 
 export const formatWon = (value: number) => `₩${Math.floor(value).toLocaleString("ko-KR")}`;
 
-/** 저장해 둔 글을 읽는다. 깨졌거나 잘못된 값이면 null */
-export function parseSaved(raw: string): SalaryInput | null {
-  try {
-    const data = JSON.parse(raw) as Partial<SalaryInput> | null;
-    if (!data) return null;
-    const input = {
-      monthly: Number(data.monthly),
-      start: String(data.start),
-      end: String(data.end),
-      workDays: Number(data.workDays),
-    };
-    return validate(input) === null ? input : null;
-  } catch {
-    return null;
-  }
+/** 저장값 읽기. 잘못된 값이면 null */
+export function parseSaved(data: unknown): SalaryInput | null {
+  if (typeof data !== "object" || data === null) return null;
+  const { monthly, start, end, workDays } = data as Partial<SalaryInput>;
+  const input = { monthly: Number(monthly), start: String(start), end: String(end), workDays: Number(workDays) };
+  return validate(input) === null ? input : null;
 }
