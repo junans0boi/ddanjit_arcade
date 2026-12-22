@@ -40,13 +40,13 @@ export function CopyButton({
         <span aria-live="polite">{state === "copied" ? "복사했어요" : label}</span>
       </button>
       {state === "manual" && (
-        <label className="mt-2 block text-xs text-text-muted">
+        <label className="mt-2 block text-xs text-muted">
           길게 눌러 복사해 주세요
           <input
             readOnly
             value={value}
             onFocus={(event) => event.target.select()}
-            className="mt-1 w-full rounded border border-border bg-bg p-3 text-base text-text-primary"
+            className="mt-1 w-full rounded border border-line bg-bg p-3 text-base text-fg"
           />
         </label>
       )}

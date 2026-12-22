@@ -44,12 +44,11 @@ function Unit() {
  */
 export function AdSlot() {
   const pathname = usePathname();
-  const blocked = pathname.endsWith("/play");
-  if (!CLIENT || !SLOT || blocked) return null;
+  if (!CLIENT || !SLOT) return null;
 
   return (
     <aside aria-label="광고" className="my-10 w-full">
-      <p className="mb-1 text-center text-[11px] text-text-muted">광고</p>
+      <p className="mb-1 text-center text-[13px] text-muted">광고</p>
       <div className="h-[250px] w-full overflow-hidden">
         <Unit key={pathname} />
       </div>
