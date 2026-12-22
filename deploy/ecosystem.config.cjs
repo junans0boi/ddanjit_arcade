@@ -6,12 +6,11 @@ module.exports = {
     name: "ddanjit-arcade",
     cwd: path.resolve(__dirname, ".."),
     script: "node_modules/.bin/next",
-    args: "start",
+    args: "start -H 127.0.0.1",
     interpreter: "node",
     env: {
       NODE_ENV: "production",
       PORT: "3014",
-      HOST: "127.0.0.1",
     },
   }],
 };

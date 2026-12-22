@@ -1,0 +1,9 @@
+# 주소를 바꿔 Caddyfile에 넣는다.
+example.com {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3014 {
+		# 요청 제한이 이 값을 믿는다. 방문자가 보낸 값을 반드시 덮어써야 한다.
+		# 앞에 CDN이나 터널을 두면 {remote_host}가 그쪽 주소가 되므로 trusted_proxies와 {client_ip}로 바꾼다.
+		header_up X-Real-IP {remote_host}
+	}
+}
