@@ -4,9 +4,10 @@ import { detectSource, parseHit, slugFromPath } from "./events.ts";
 import { openDb } from "../server/db.ts";
 import { readMetrics, recordHit } from "../server/metrics.ts";
 
-test("주소에서 방 ID를 버린다", () => {
+test("주소에서 이름만 남긴다", () => {
   assert.equal(slugFromPath("/"), "home");
-  assert.equal(slugFromPath("/lunch/AbC123/admin"), "lunch");
+  assert.equal(slugFromPath("/kaltoe/secret/x"), "kaltoe");
+  assert.equal(slugFromPath("/lunch/AbC123"), "other", "없앤 콘텐츠");
   assert.equal(slugFromPath("/liar/rules"), "liar");
   assert.equal(slugFromPath("/privacy"), "privacy");
   assert.equal(slugFromPath("/unknown/secret"), "other");
@@ -29,9 +30,17 @@ test("본문 검사", () => {
   assert.deepEqual(parseHit(hit), hit);
   assert.equal(parseHit({ ...hit, event: "click" }), null);
   assert.equal(parseHit({ ...hit, source: "x" }), null);
-  assert.equal(parseHit({ ...hit, slug: "1999-01-01" }), null);
-  assert.equal(parseHit({ ...hit, slug: "lunch/abc" }), null);
-  assert.equal(parseHit({ ...hit, slug: "lunch-abc123" })?.slug, "lunch");
+  for (const slug of ["lunch", "quiz", "없음", "1999-01-01", "liar/abc", "", null]) {
+    assert.equal(parseHit({ ...hit, slug }), null, String(slug));
+  }
+});
+
+test("게임 이벤트는 게임 이름으로만, 방문 이벤트는 화면 이름으로 받는다", () => {
+  const source = "direct";
+  assert.equal(parseHit({ event: "complete", slug: "home", source }), null);
+  assert.equal(parseHit({ event: "share", slug: "other", source }), null);
+  assert.ok(parseHit({ event: "first", slug: "home", source }));
+  assert.ok(parseHit({ event: "return7", slug: "kaltoe", source }));
 });
 
 test("KST 날짜별로 횟수만 더한다", () => {

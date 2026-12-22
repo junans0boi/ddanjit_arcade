@@ -1,4 +1,5 @@
 /** 방문 집계 조회. 사용: npm run stats -- [일수=14] */
+import { gameRates, percent, returnRate } from "../src/lib/analytics/rates.ts";
 import { dbPath, openDb } from "../src/lib/server/db.ts";
 import { type MetricRow, readMetrics } from "../src/lib/server/metrics.ts";
 import { kstDate } from "../src/lib/time.ts";
@@ -20,7 +21,7 @@ function summarize(keys: (keyof MetricRow)[]) {
     let group = groups.get(id);
     if (!group) {
       group = Object.fromEntries(keys.map((key) => [key, row[key]]));
-      Object.assign(group, { pageview: 0, start: 0, complete: 0, save: 0, share: 0 });
+      Object.assign(group, { pageview: 0, first: 0, return7: 0, start: 0, complete: 0, save: 0, share: 0 });
       groups.set(id, group);
     }
     group[row.event] = Number(group[row.event] ?? 0) + row.count;
@@ -38,4 +39,17 @@ if (rows.length === 0) {
   console.table(summarize(["slug"]));
   console.log("유입별");
   console.table(summarize(["source"]));
+
+  // 판단 기준은 docs/plan.md의 "성공과 중단 기준"
+  console.log("게임별 완주율(완료/시작)과 공유율(공유/완료)");
+  console.table(
+    gameRates(rows).map(({ completeRate, shareRate, ...counts }) => ({
+      ...counts,
+      완주율: percent(completeRate),
+      공유율: percent(shareRate),
+    })),
+  );
+  const { first, return7, rate } = returnRate(rows);
+  console.log(`7일 재방문율 ${percent(rate)} (첫 방문 ${first}, 다시 옴 ${return7})`);
+  console.log("최근 7일의 첫 방문자는 아직 돌아올 날이 남아 있어 실제보다 낮게 보입니다.");
 }
