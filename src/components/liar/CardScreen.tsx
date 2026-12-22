@@ -9,7 +9,7 @@ export function CardScreen({ names, round, onDone }: { names: string[]; round: R
   const [player, setPlayer] = useState<number | null>(null);
   const [seen, setSeen] = useState<ReadonlySet<number>>(new Set());
   const [revealed, setRevealed] = useState(false);
-  const category = <p className="text-sm text-text-muted">카테고리 · {round.categoryLabel}</p>;
+  const category = <p className="text-sm text-muted">카테고리 · {round.categoryLabel}</p>;
 
   if (player === null) {
     const left = names.length - seen.size;
@@ -29,7 +29,7 @@ export function CardScreen({ names, round, onDone }: { names: string[]; round: R
                 }}
               >
                 {name}
-                {seen.has(i) && <span className="block text-xs font-normal text-success">✓ 확인함</span>}
+                {seen.has(i) && <span className="block text-xs font-normal text-exit-ink">✓ 확인함</span>}
               </button>
             </li>
           ))}
@@ -53,12 +53,12 @@ export function CardScreen({ names, round, onDone }: { names: string[]; round: R
         secret={
           card.kind === "liar" ? (
             <>
-              <p className="text-3xl font-extrabold text-danger">당신은 라이어</p>
-              <p className="text-sm text-text-muted">제시어를 아는 척하며 알아내세요.</p>
+              <p className="text-3xl font-extrabold text-danger-ink">당신은 라이어</p>
+              <p className="text-sm text-muted">제시어를 아는 척하며 알아내세요.</p>
             </>
           ) : (
             <>
-              <p className="text-sm text-text-muted">제시어</p>
+              <p className="text-sm text-muted">제시어</p>
               <p className="text-4xl font-extrabold">{card.word}</p>
             </>
           )
@@ -75,7 +75,7 @@ export function CardScreen({ names, round, onDone }: { names: string[]; round: R
       >
         확인했어요. 다음 사람에게 넘기기
       </button>
-      <button type="button" className="min-h-11 text-sm text-text-muted underline" onClick={() => setPlayer(null)}>
+      <button type="button" className="min-h-11 text-sm text-muted underline" onClick={() => setPlayer(null)}>
         이름 다시 고르기
       </button>
     </section>

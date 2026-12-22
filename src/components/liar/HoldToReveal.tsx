@@ -43,7 +43,7 @@ export function HoldToReveal({ secret, onReveal }: { secret: React.ReactNode; on
     >
       {/* 높이를 고정해야 내용이 바뀌어도 버튼이 손가락 밑에서 움직이지 않는다. */}
       <div className="card flex h-48 flex-col items-center justify-center gap-2 overflow-hidden text-center" aria-live="assertive">
-        {shown ? secret : <p className="text-text-muted">가려져 있어요</p>}
+        {shown ? secret : <p className="text-muted">가려져 있어요</p>}
       </div>
       <button
         type="button"
@@ -75,7 +75,7 @@ export function HoldToReveal({ secret, onReveal }: { secret: React.ReactNode; on
       >
         누르고 있는 동안 보기
       </button>
-      <p className="text-center text-sm text-text-muted">
+      <p className="text-center text-sm text-muted">
         손을 떼면 바로 가려져요. 키보드는 스페이스나 엔터를 누르고 계세요.
       </p>
     </div>

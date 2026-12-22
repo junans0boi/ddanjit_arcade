@@ -3,8 +3,7 @@
 import { useEffect, useState } from "react";
 import { AdSlot } from "@/components/AdSlot";
 import { ShareActions } from "@/components/ShareActions";
-import { finishGame } from "@/components/quest/questStore";
-import { useStoredValue } from "@/components/salary/useStoredValue";
+import { finishGame } from "@/components/attendance/attendance";
 import { track } from "@/lib/analytics/track";
 import {
   earningsAt,
@@ -14,6 +13,7 @@ import {
   secondsOfDay,
   validate,
 } from "@/lib/salary/earnings";
+import { removeStored, useStored } from "@/lib/storage";
 
 const STORAGE_KEY = "ddanjit.salary.v1";
 
@@ -75,14 +75,14 @@ function Settings({ initial, onSave }: { initial: SalaryInput | null; onSave: (i
         />
       </label>
       {error && (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-sm text-danger-ink">
           {error}
         </p>
       )}
       <button type="button" className="btn-primary" onClick={submit}>
         시계 시작
       </button>
-      <p className="text-sm text-text-muted">입력한 값은 이 브라우저에만 저장하고 서버로 보내지 않습니다.</p>
+      <p className="text-sm text-muted">입력한 값은 이 브라우저에만 저장하고 서버로 보내지 않습니다.</p>
     </div>
   );
 }
@@ -100,11 +100,11 @@ function Clock({ input, onEdit, onCard }: { input: SalaryInput; onEdit: () => vo
   return (
     <>
       <div className="card flex flex-col items-center gap-3 py-8 text-center">
-        <p className="text-sm text-text-muted">{PHASE_TEXT[phase]}</p>
+        <p className="text-sm text-muted">{PHASE_TEXT[phase]}</p>
         <p className="text-sm font-bold">오늘 지금까지</p>
         <p className="text-5xl font-extrabold tabular-nums">{formatWon(earned)}</p>
-        <progress className="h-2 w-full accent-accent" value={progress} max={1} aria-label="근무 진행률" />
-        <p className="text-sm text-text-muted">
+        <progress className="h-2 w-full accent-ink" value={progress} max={1} aria-label="근무 진행률" />
+        <p className="text-sm text-muted">
           하루 {formatWon(daily)} · 근무 중 1초에 약 ₩{perSecond.toFixed(2)}
         </p>
       </div>
@@ -119,12 +119,11 @@ function Clock({ input, onEdit, onCard }: { input: SalaryInput; onEdit: () => vo
 }
 
 export function SalaryClock() {
-  const [raw, store] = useStoredValue(STORAGE_KEY);
+  const [input, setInput, ready] = useStored(STORAGE_KEY, parseSaved, null);
   const [editing, setEditing] = useState(false);
   const [snapshot, setSnapshot] = useState<number | null>(null);
 
-  if (raw === null) return <p className="text-text-muted">불러오는 중…</p>;
-  const input = parseSaved(raw);
+  if (!ready) return <p className="text-muted">불러오는 중…</p>;
 
   let screen: React.ReactNode;
   if (!input || editing) {
@@ -133,7 +132,7 @@ export function SalaryClock() {
         <Settings
           initial={input}
           onSave={(next) => {
-            store(JSON.stringify(next));
+            setInput(next);
             setEditing(false);
             // 값을 고칠 때는 다시 세지 않는다.
             if (!input) track("start", "salary");
@@ -144,7 +143,7 @@ export function SalaryClock() {
             type="button"
             className="btn-secondary"
             onClick={() => {
-              store("");
+              removeStored(STORAGE_KEY);
               setEditing(false);
             }}
           >
@@ -158,15 +157,14 @@ export function SalaryClock() {
     screen = (
       <>
         <div className="card py-8 text-center">
-          <p className="text-sm text-text-muted">오늘 지금까지</p>
+          <p className="text-sm text-muted">오늘 지금까지</p>
           <p className="text-4xl font-extrabold tabular-nums">{amount}</p>
         </div>
         <ShareActions
-          card={{ eyebrow: "월급 시계", emoji: "⏱️", title: amount, score: "오늘 지금까지 번 돈", description: "참고용 계산입니다." }}
-          shareUrl="/salary"
-          shareText="오늘 번 돈을 초 단위로 보는 월급 시계"
-          fileName="salary-clock"
           slug="salary"
+          text={"[딴짓오락실] 월급 시계\n오늘 번 돈을 초 단위로 보는 중\n지금 이 순간에도 오르고 있어요."}
+          url="/salary"
+          card={{ eyebrow: "월급 시계", title: amount, score: "오늘 지금까지 번 돈", description: "참고용 계산이에요." }}
         />
         <button type="button" className="btn-secondary" onClick={() => setSnapshot(null)}>
           시계로 돌아가기
@@ -190,7 +188,7 @@ export function SalaryClock() {
   return (
     <>
       {screen}
-      <p className="text-sm text-text-muted">
+      <p className="text-sm text-muted">
         참고용 계산입니다. 세금·4대 보험·수당·점심시간은 반영하지 않으며 법적·세무적 판단을 대신하지 않습니다.
       </p>
     </>

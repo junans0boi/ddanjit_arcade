@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function TypingPage() {
   return (
-    <GameShell title="타자 속도 테스트" rulesHref="/typing/rules">
+    <GameShell title="타자" rulesHref="/typing/rules" tone="day">
       <TypingTest />
     </GameShell>
   );

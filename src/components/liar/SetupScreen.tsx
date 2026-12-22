@@ -14,7 +14,7 @@ import {
   TWO_LIARS_MIN_PLAYERS,
 } from "@/lib/liar/game";
 
-const chip = (active: boolean) => `btn-secondary ${active ? "!border-accent !bg-accent !text-accent-text" : ""}`;
+const chip = (active: boolean) => `btn-secondary ${active ? "!border-ink !bg-ink !text-white" : ""}`;
 
 function Toggle({
   label,
@@ -33,14 +33,14 @@ function Toggle({
     <label className={`card flex min-h-14 items-center gap-3 ${disabled ? "opacity-50" : "cursor-pointer"}`}>
       <input
         type="checkbox"
-        className="size-5 shrink-0 accent-(--accent)"
+        className="size-5 shrink-0 accent-ink"
         checked={checked}
         disabled={disabled}
         onChange={(event) => onChange(event.target.checked)}
       />
       <span>
         <span className="block font-bold">{label}</span>
-        <span className="block text-sm text-text-muted">{hint}</span>
+        <span className="block text-sm text-muted">{hint}</span>
       </span>
     </label>
   );
@@ -68,7 +68,7 @@ export function SetupScreen({
         if (!error) onStart();
       }}
     >
-      <p className="text-text-muted">폰 하나를 돌려 가며 제시어를 확인하고, 말로 라이어를 찾는 게임이에요.</p>
+      <p className="text-muted">폰 하나를 돌려 가며 제시어를 확인하고, 말로 라이어를 찾는 게임이에요.</p>
 
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 font-bold">인원 ({MIN_PLAYERS}~{MAX_PLAYERS}명)</legend>
@@ -114,7 +114,7 @@ export function SetupScreen({
             />
           ))}
         </div>
-        <p className="text-sm text-danger" role="alert">
+        <p className="text-sm text-danger-ink" role="alert">
           {error}
         </p>
       </fieldset>

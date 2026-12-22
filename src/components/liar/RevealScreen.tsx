@@ -63,7 +63,7 @@ export function RevealScreen({
             <li key={name}>
               <button
                 type="button"
-                className={`btn-secondary text-base ${accused.includes(i) ? "!border-accent !bg-accent !text-accent-text" : ""}`}
+                className={`btn-secondary text-base ${accused.includes(i) ? "!border-ink !bg-ink !text-white" : ""}`}
                 aria-pressed={accused.includes(i)}
                 onClick={() => toggle(i)}
               >
@@ -86,7 +86,7 @@ export function RevealScreen({
     return (
       <section className="flex flex-col gap-4 text-center">
         <p className="text-xl font-bold">라이어를 찾았어요!</p>
-        <p className="text-3xl font-extrabold text-danger">{liarNames}</p>
+        <p className="text-3xl font-extrabold text-danger-ink">{liarNames}</p>
         <p>
           라이어에게 역전 기회가 있어요. {round.categoryLabel} 제시어를 <strong>말로</strong> 맞혀 보세요.
           {need > 1 && " 둘 중 한 명만 맞혀도 역전이에요."}
@@ -116,21 +116,21 @@ export function RevealScreen({
       <h2 className="text-3xl font-extrabold">{step.winner === "citizens" ? "시민 승리!" : "라이어 승리!"}</h2>
       <dl className="card flex flex-col gap-3">
         <div>
-          <dt className="text-sm text-text-muted">라이어</dt>
-          <dd className="text-2xl font-extrabold text-danger">{liarNames}</dd>
+          <dt className="text-sm text-muted">라이어</dt>
+          <dd className="text-2xl font-extrabold text-danger-ink">{liarNames}</dd>
         </div>
         <div>
-          <dt className="text-sm text-text-muted">제시어 ({round.categoryLabel})</dt>
+          <dt className="text-sm text-muted">제시어 ({round.categoryLabel})</dt>
           <dd className="text-2xl font-extrabold">{round.word}</dd>
         </div>
         {round.foolWord !== null && (
           <div>
-            <dt className="text-sm text-text-muted">라이어가 받은 제시어</dt>
+            <dt className="text-sm text-muted">라이어가 받은 제시어</dt>
             <dd className="text-lg font-bold">{round.foolWord}</dd>
           </div>
         )}
         <div>
-          <dt className="text-sm text-text-muted">지목</dt>
+          <dt className="text-sm text-muted">지목</dt>
           <dd>{accusedNames || "지목하지 못함"}</dd>
         </div>
       </dl>

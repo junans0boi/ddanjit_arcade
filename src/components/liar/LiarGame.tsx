@@ -6,7 +6,7 @@ import { CardScreen } from "@/components/liar/CardScreen";
 import { DiscussScreen } from "@/components/liar/DiscussScreen";
 import { RevealScreen } from "@/components/liar/RevealScreen";
 import { SetupScreen } from "@/components/liar/SetupScreen";
-import { finishGame } from "@/components/quest/questStore";
+import { finishGame } from "@/components/attendance/attendance";
 import { CATEGORIES } from "@/content/liar/words";
 import { track } from "@/lib/analytics/track";
 import { deal, playerNames, type Round, type Settings } from "@/lib/liar/game";
@@ -64,8 +64,7 @@ function Play() {
   const playing = phase === "cards" || phase === "discuss";
 
   return (
-    // 진행 중에는 설명 페이지로 나가 판이 사라지지 않게 링크를 숨긴다.
-    <GameShell title={TITLE} rulesHref={phase === "setup" ? RULES : undefined}>
+    <GameShell title={TITLE} rulesHref={RULES} tone="day" guardExit={playing}>
       {phase === "setup" && <SetupScreen settings={settings} onChange={setSettings} onStart={start} />}
       {game && phase === "cards" && (
         <CardScreen key={game.number} names={names} round={game.round} onDone={() => setPhase("discuss")} />
@@ -91,7 +90,7 @@ function Play() {
       {playing && (
         <button
           type="button"
-          className="mt-6 min-h-11 text-sm text-text-muted underline"
+          className="mt-6 min-h-11 text-sm text-muted underline"
           onClick={() => window.confirm("이번 판을 그만둘까요?") && setPhase("setup")}
         >
           그만두고 설정으로
@@ -112,8 +111,8 @@ export function LiarGame() {
   );
   if (inBrowser) return <Play />;
   return (
-    <GameShell title={TITLE} rulesHref={RULES}>
-      <p className="text-text-muted">폰 하나를 돌려 가며 제시어를 확인하고, 말로 라이어를 찾는 게임이에요.</p>
+    <GameShell title={TITLE} rulesHref={RULES} tone="day">
+      <p className="text-muted">폰 하나를 돌려 가며 제시어를 확인하고, 말로 라이어를 찾는 게임이에요.</p>
     </GameShell>
   );
 }

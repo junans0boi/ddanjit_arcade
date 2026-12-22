@@ -40,8 +40,8 @@ export function DiscussScreen({
 
   return (
     <section className="flex flex-col gap-4 text-center">
-      <p className="text-sm text-text-muted">카테고리 · {categoryLabel}</p>
-      <p role="timer" className={`text-7xl font-extrabold tabular-nums ${over ? "text-danger" : ""}`}>
+      <p className="text-sm text-muted">카테고리 · {categoryLabel}</p>
+      <p role="timer" className={`text-7xl font-extrabold tabular-nums ${over ? "text-danger-ink" : ""}`}>
         {formatRemaining(left)}
       </p>
       <p aria-live="polite">

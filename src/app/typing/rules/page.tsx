@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function TypingRulesPage() {
   return (
-    <PolicyPage title="한글 타자 속도 측정 방법">
+    <PolicyPage title="한글 타자 속도 측정 방법" back="/typing">
       <p>
         <Link href="/typing">타자 속도 테스트</Link>는 직접 쓴 한글 문장 5개를 따라 치는 방식입니다.
       </p>
