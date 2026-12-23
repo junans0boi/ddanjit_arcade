@@ -5,8 +5,10 @@ import { DIFFERENT, SAME } from "../../content/nunchi/reactions.ts";
 import { addDays, kstDate } from "../time.ts";
 import {
   addAnswer,
+  addLateGuess,
   addResults,
   answerOn,
+  catchUpOf,
   EMPTY,
   FIRST_DAY,
   hitPercent,
@@ -139,6 +141,48 @@ test("열지 않은 어제 결과는 기록에 미리 나오지 않는다", () =
   const state = updateAnswer(play(["hit", "hit"]), "2027-01-02", { opened: false });
   assert.deepEqual(recentRecord(historyOf(state, "2027-01-03")), { hits: 1, total: 1 });
   assert.deepEqual(recentRecord(historyOf(state, "2027-01-04")), { hits: 2, total: 2 });
+});
+
+/** 어제는 지나치고 오늘 온 사람 */
+const skipped = (result: Parameters<typeof addResults>[1][string], today = "2027-01-03") =>
+  addResults(EMPTY, { [addDays(today, -1)]: result }, today);
+
+test("어제를 지나친 사람은 오늘 답한 뒤에 어제 다수를 한 번 맞혀 본다", () => {
+  const today = "2027-01-03";
+  const fresh = skipped(open(4, 6, 3));
+  assert.deepEqual(catchUpOf(fresh, today), { day: "2027-01-02", result: open(4, 6, 3), majority: "b", guess: null });
+  assert.equal(addLateGuess(fresh, today, "b"), fresh);
+
+  const answered = addAnswer(fresh, today, "a", "a");
+  const guessed = addLateGuess(answered, today, "a");
+  assert.equal(catchUpOf(guessed, today)?.guess, "a");
+  assert.equal(addLateGuess(guessed, today, "b"), guessed);
+  assert.deepEqual(parseState(JSON.parse(JSON.stringify(guessed))), guessed);
+});
+
+test("맞혀 볼 것이 없는 날: 어제 답함, 9명, 동률, 결과 없음, 첫 질문 전날", () => {
+  const today = "2027-01-03";
+  const voted = addResults(addAnswer(EMPTY, "2027-01-02", "a", "b"), { "2027-01-02": open(20, 10) }, today);
+  assert.equal(catchUpOf(voted, today), null);
+  assert.equal(catchUpOf(skipped({ enough: false }), today), null);
+  assert.equal(catchUpOf(skipped(open(15, 15)), today), null);
+  assert.equal(catchUpOf(EMPTY, today), null);
+  assert.equal(catchUpOf(skipped(open(20, 10), FIRST_DAY), FIRST_DAY), null);
+  assert.notEqual(catchUpOf(skipped(open(20, 10), addDays(FIRST_DAY, 1)), addDays(FIRST_DAY, 1)), null);
+
+  const stuck = addAnswer(skipped(open(15, 15)), today, "a", "a");
+  assert.equal(addLateGuess(stuck, today, "a"), stuck);
+});
+
+test("뒤늦게 맞혀 본 것은 예측 기록에 섞이지 않고 다음 날에는 묻지 않는다", () => {
+  const today = "2027-01-03";
+  const guessed = addLateGuess(addAnswer(skipped(open(20, 10)), today, "a", "a"), today, "a");
+  assert.deepEqual(historyOf(guessed, today), []);
+
+  const next = addResults(guessed, { [today]: open(20, 10) }, "2027-01-04");
+  assert.equal(catchUpOf(next, "2027-01-04"), null);
+  assert.deepEqual(recentRecord(historyOf(updateAnswer(next, today, { opened: true }), "2027-01-04")), { hits: 1, total: 1 });
+  assert.equal(parseState({ lateGuess: { day: "2027-01-02", guess: "c" } })?.lateGuess, null);
 });
 
 test("공유 글에는 질문과 선택지만 있다", () => {

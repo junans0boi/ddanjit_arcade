@@ -26,10 +26,12 @@ export interface YesterdayProps {
   /** 방금 이 화면에서 열었으면 true. 이때만 움직인다. */
   fresh: boolean;
   onOpen: () => void;
+  /** 어제를 지나친 사람이 오늘 답하기 전이면 true. 답한 뒤에 맞혀 볼 수 있게 결과를 가려 둔다. */
+  held?: boolean;
 }
 
-/** 어제 결과. 답한 사람은 직접 열고, 지나친 사람에게는 바로 보여 준다. */
-export function Yesterday({ day, answer, result, failed, onRetry, fresh, onOpen }: YesterdayProps) {
+/** 어제 결과. 답한 사람은 직접 열고, 지나친 사람은 오늘 답한 뒤에 맞혀 본다(CatchUp). */
+export function Yesterday({ day, answer, result, failed, onRetry, fresh, onOpen, held }: YesterdayProps) {
   const question = questionOf(day);
 
   return (
@@ -74,6 +76,10 @@ export function Yesterday({ day, answer, result, failed, onRetry, fresh, onOpen 
       );
     }
 
+    if (held) {
+      return <p className="text-muted">오늘 질문에 답하면 어제 다수를 맞혀 볼 수 있어요.</p>;
+    }
+
     if (answer && !answer.opened) {
       return (
         <>
@@ -99,7 +105,7 @@ export function Yesterday({ day, answer, result, failed, onRetry, fresh, onOpen 
 }
 
 /** 열 명이 비율대로 갈라 선다. 정확한 값은 아래 숫자로 적는다. */
-function Crowd({
+export function Crowd({
   result,
   labels,
   mine,
