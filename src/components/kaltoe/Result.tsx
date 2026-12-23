@@ -10,7 +10,9 @@ import { gameOf } from "@/lib/games";
 import type { Daily } from "@/lib/kaltoe/daily";
 import type { DayRecord } from "@/lib/kaltoe/record";
 import { caughtText, type Challenge, compare, gradeOf, shareOf, titleOf } from "@/lib/kaltoe/result";
+import { gradeCodeOf, type Tally } from "@/lib/kaltoe/tally";
 import { WEEKDAYS, weekdayOf } from "@/lib/time";
+import { Crowd } from "./Crowd";
 
 export interface ResultProps {
   daily: Daily;
@@ -19,6 +21,8 @@ export interface ResultProps {
   /** 방금 나간 걸음 수. 가장 잘한 기록보다 못할 수 있다. */
   steps: number;
   challenge: Challenge | null;
+  /** 남들의 등급 분포. 아직 못 받았거나 받지 못하면 null이고 그 자리는 비운다. */
+  tally: Tally | null;
   /** 방금 끝났으면 결과로 초점을 옮긴다. */
   focus: boolean;
   onRetry: () => void;
@@ -34,7 +38,7 @@ function nudge(extra: number): string {
 }
 
 /** 늘 이 판에서 가장 잘한 기록을 보여 주고 공유한다. */
-export function Result({ daily, isToday, day, steps, challenge, focus, onRetry, onToday }: ResultProps) {
+export function Result({ daily, isToday, day, steps, challenge, tally, focus, onRetry, onToday }: ResultProps) {
   const { date, no, best } = daily;
   const score = day.best ?? { steps, caught: day.caught };
   const grade = gradeOf(score.steps, best);
@@ -78,6 +82,8 @@ export function Result({ daily, isToday, day, steps, challenge, focus, onRetry, 
           </span>
         </p>
       )}
+
+      {tally?.enough && <Crowd tally={tally} mine={gradeCodeOf(score.steps, best)} isToday={isToday} />}
 
       {extra > 0 && (
         <button type="button" onClick={onRetry} className="btn-secondary min-h-14">

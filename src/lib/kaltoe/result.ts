@@ -1,18 +1,24 @@
 import { caughtLine } from "../../content/kaltoe/lines.ts";
 import { numberOf } from "./daily.ts";
 import { isBetter, type Score } from "./record.ts";
+import { GRADE_LABEL, gradeCodeOf } from "./tally.ts";
 
-/** 최단보다 몇 걸음 더 걸었는가로 정한다. */
-export function gradeOf(steps: number, best: number): "칼퇴" | "정시 퇴근" | "눈치 퇴근" | "야근 확정" {
-  const extra = steps - best;
-  if (extra <= 0) return "칼퇴";
-  if (extra <= 2) return "정시 퇴근";
-  return extra <= 5 ? "눈치 퇴근" : "야근 확정";
-}
+export const gradeOf = (steps: number, best: number) => GRADE_LABEL[gradeCodeOf(steps, best)];
 
 export const caughtText = (caught: number): string => (caught === 0 ? "한 번도 안 들킴" : `${caught}번 들킴`);
 
 export const titleOf = (no: number): string => (no >= 1 ? `칼퇴 ${no}호` : "칼퇴 맛보기 판");
+
+const BAR_CELLS = 10;
+
+/**
+ * 최단 대비 내 걸음을 열 칸으로 줄인 막대. 다 차면 최단이고, 돌아간 만큼 빈다.
+ * 길이가 늘 같아 대화방에서 줄이 넘어가지 않고, 걸음 수만 담아 길을 드러내지 않는다.
+ */
+export function stepBar(steps: number, best: number): string {
+  const filled = steps <= best ? BAR_CELLS : Math.max(1, Math.min(BAR_CELLS - 1, Math.round((best / steps) * BAR_CELLS)));
+  return "■".repeat(filled) + "□".repeat(BAR_CELLS - filled);
+}
 
 /** 공유할 글과 주소. 길은 알려 주지 않는다. */
 export function shareOf(date: string, score: Score, best: number): { text: string; url: string } {
@@ -20,12 +26,10 @@ export function shareOf(date: string, score: Score, best: number): { text: strin
   return {
     text: [
       `[딴짓오락실] ${titleOf(no)}`,
-      `${score.steps}걸음 (최단 ${best}), ${caughtText(score.caught)}`,
-      score.caught > 0 && `“${caughtLine(no, score.caught)}”`,
+      `${stepBar(score.steps, best)} ${score.steps}걸음 (최단 ${best})`,
+      score.caught > 0 ? `${caughtText(score.caught)} “${caughtLine(no, score.caught)}”` : caughtText(score.caught),
       score.steps <= best ? "이보다 빠른 길은 없어요. 비길 수는 있어요." : "더 빨리 나갈 사람?",
-    ]
-      .filter(Boolean)
-      .join("\n"),
+    ].join("\n"),
     url: no >= 1 ? `/kaltoe?d=${no}&s=${score.steps}&c=${score.caught}` : "/kaltoe",
   };
 }

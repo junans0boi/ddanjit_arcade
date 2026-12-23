@@ -4,7 +4,7 @@ import { CAUGHT_LINES, caughtLine } from "../../content/kaltoe/lines.ts";
 import { puzzleFor } from "./daily.ts";
 import { describe } from "./describe.ts";
 import { startOf } from "./puzzle.ts";
-import { compare, gradeOf, parseChallenge, shareOf } from "./result.ts";
+import { compare, gradeOf, parseChallenge, shareOf, stepBar } from "./result.ts";
 
 test("등급은 최단과의 차이로 정한다", () => {
   const grades = [0, 1, 2, 3, 5, 6, 40].map((extra) => gradeOf(12 + extra, 12));
@@ -13,14 +13,28 @@ test("등급은 최단과의 차이로 정한다", () => {
 
 test("공유 글과 도전 링크", () => {
   const { text, url } = shareOf("2027-01-06", { steps: 14, caught: 1 }, 12);
-  assert.equal(text, `[딴짓오락실] 칼퇴 12호\n14걸음 (최단 12), 1번 들킴\n“${caughtLine(12, 1)}”\n더 빨리 나갈 사람?`);
+  assert.equal(text, `[딴짓오락실] 칼퇴 12호\n■■■■■■■■■□ 14걸음 (최단 12)\n1번 들킴 “${caughtLine(12, 1)}”\n더 빨리 나갈 사람?`);
   assert.equal(
     shareOf("2027-01-06", { steps: 12, caught: 0 }, 12).text,
-    "[딴짓오락실] 칼퇴 12호\n12걸음 (최단 12), 한 번도 안 들킴\n이보다 빠른 길은 없어요. 비길 수는 있어요.",
+    "[딴짓오락실] 칼퇴 12호\n■■■■■■■■■■ 12걸음 (최단 12)\n한 번도 안 들킴\n이보다 빠른 길은 없어요. 비길 수는 있어요.",
   );
   assert.equal(url, "/kaltoe?d=12&s=14&c=1");
   assert.deepEqual(parseChallenge(url.slice(url.indexOf("?")), "2027-01-06"), { no: 12, steps: 14, caught: 1 });
   assert.equal(shareOf("2026-12-22", { steps: 14, caught: 0 }, 14).url, "/kaltoe");
+});
+
+test("막대는 늘 열 칸이고 최단일 때만 다 찬다", () => {
+  assert.equal(stepBar(12, 12), "■■■■■■■■■■");
+  assert.equal(stepBar(13, 12), "■■■■■■■■■□");
+  assert.equal(stepBar(18, 12), "■■■■■■■□□□");
+  assert.equal(stepBar(24, 12), "■■■■■□□□□□");
+  assert.equal(stepBar(999, 12), "■□□□□□□□□□");
+  for (let steps = 12; steps < 200; steps++) {
+    const bar = stepBar(steps, 12);
+    assert.equal(bar.length, 10);
+    assert.equal(bar === "■".repeat(10), steps === 12);
+    assert.match(bar, /^■+□*$/);
+  }
 });
 
 test("이상한 도전 링크와 미래 판은 무시한다", () => {

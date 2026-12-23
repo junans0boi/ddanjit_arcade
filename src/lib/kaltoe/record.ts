@@ -1,6 +1,7 @@
 /** 이 브라우저에 남기는 진행과 기록. 걸음을 그대로 적어 두고 다시 밟아 판을 되살린다. */
 import { isDate } from "../time.ts";
 import { type Move, type Puzzle, type State, startOf, step } from "./puzzle.ts";
+import { type GradeCode, gradeCodeOf, isGradeCode } from "./tally.ts";
 
 export const KALTOE_KEY = "ddanjit:kaltoe";
 
@@ -18,6 +19,10 @@ export interface DayRecord {
   started: boolean;
   /** 이 판에서 가장 잘한 기록. 아직 못 나갔으면 null */
   best: Score | null;
+  /** 오늘 판을 처음 나갔을 때의 등급. 집계에 보낼 값이고, 보낼 것이 없으면 null */
+  firstGrade: GradeCode | null;
+  /** 집계에 보냈음. 다시 풀어 기록을 고쳐도 다시 보내지 않는다. */
+  sent: boolean;
 }
 
 export interface KaltoeStore {
@@ -27,7 +32,7 @@ export interface KaltoeStore {
 }
 
 export const EMPTY_STORE: KaltoeStore = { days: {}, guided: false };
-export const EMPTY_DAY: DayRecord = { moves: "", caught: 0, started: false, best: null };
+export const EMPTY_DAY: DayRecord = { moves: "", caught: 0, started: false, best: null, firstGrade: null, sent: false };
 
 const KEEP_DAYS = 30;
 const MAX_MOVES = 999;
@@ -40,13 +45,15 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 
 function parseDay(data: unknown): DayRecord | null {
   if (!isObject(data)) return null;
-  const { moves, caught, started, best } = data;
+  const { moves, caught, started, best, firstGrade, sent } = data;
   if (typeof moves !== "string" || moves.length > MAX_MOVES || !/^[urdlw]*$/.test(moves) || !isCount(caught)) return null;
   return {
     moves,
     caught,
     started: started === true,
     best: isObject(best) && isCount(best.steps) && isCount(best.caught) ? { steps: best.steps, caught: best.caught } : null,
+    firstGrade: isGradeCode(firstGrade) ? firstGrade : null,
+    sent: sent === true,
   };
 }
 
@@ -98,6 +105,25 @@ export function advance(puzzle: Puzzle, day: DayRecord, move: Move): { day: DayR
     state,
   };
 }
+
+/**
+ * 방금 처음 나간 판이 오늘 판이면 집계에 보낼 등급을 적는다. 지난 판과 다시 푼 판은 그대로 둔다.
+ * before는 그 걸음 전의 기록이다.
+ */
+export function markFirstExit(before: DayRecord, day: DayRecord, shortest: number, isToday: boolean): DayRecord {
+  if (!isToday || before.best !== null || day.best === null || day.sent) return day;
+  return { ...day, firstGrade: gradeCodeOf(day.best.steps, shortest) };
+}
+
+/** 집계에 보낼 등급. 보냈거나 보낼 것이 없으면 null */
+export const pendingGrade = (day: DayRecord): GradeCode | null => (day.sent ? null : day.firstGrade);
+
+/** 서버가 받았으면 sent, 받지 않기로 했으면(날짜가 지남) 버린다. */
+export const settleExit = (day: DayRecord, accepted: boolean): DayRecord => ({
+  ...day,
+  firstGrade: accepted ? day.firstGrade : null,
+  sent: accepted || day.sent,
+});
 
 export const undo = (day: DayRecord): DayRecord => ({ ...day, moves: day.moves.slice(0, -1) });
 /** 다시 도전. 가장 잘한 기록은 남긴다. */
