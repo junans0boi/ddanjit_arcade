@@ -36,7 +36,7 @@ export function KaltoeGame() {
       {result ? (
         <>
           {/* 결과를 가장 먼저, 크게 */}
-          <ShareActions slug="kaltoe" text={"[딴짓오락실] 칼퇴 12호\n정시 퇴근\n14걸음, 1번 들킴"} url="/kaltoe?d=12&s=14&c=1" />
+          <ShareActions slug="kaltoe" text={"[딴짓오락실] 칼퇴 12호\n■■■■■■■■■□ 14걸음 (최단 12)\n1번 들킴\n더 빨리 나갈 사람?"} url="/kaltoe?d=12&s=14&c=1" />
           <StampLine />
         </>
       ) : (
@@ -115,6 +115,14 @@ import { Bag, Desk, ExitDoor, Person, Plant } from "@/components/office";
 - `db`: `getDb()`, `openDb(":memory:")`(테스트), `ensureSchema(db, name, ddl)`, `transaction(db, fn)`. 테이블 이름에 기능 접두어를 붙인다(`nunchi_votes`).
 - `rate-limit`: `enforceIpLimit(request, "nunchi:vote", limit, { db })`. 입력을 검사한 뒤에 부른다. IP는 하루짜리 해시로만 다룬다.
 - 서버가 멈춰도 화면은 동작해야 한다.
+- 익명 집계의 본은 둘이다. `lib/nunchi/server.ts`(다음 날 공개)와 `lib/kaltoe/server.ts`(오늘 것도 바로, 테이블 `kaltoe_exits`, 제한 `"kaltoe:exit"`).
+  둘 다 `ensureSchema` + `transaction` 안의 `enforceIpLimit` + `db`/`now` 주입이고, 10명 미만이면 `{ enough: false }`를 준다.
+- 화면에서는 `useTally(date, isToday, out)`이 실패하거나 모자라면 `null`을 주고 `<Crowd tally mine isToday />`가 그린다.
+
+### `lib/records`, `components/records` — 내 기록
+- 홈의 "내 기록"은 `ddanjit:records` 장부를 읽는다. 칼퇴 기록은 30일, 눈치 답은 14일만 남으므로 날짜별 결과를 장부에 옮겨 적어 누적한다.
+- 옮겨 적는 때는 홈을 열 때와 `finishGame("kaltoe" | "nunchi")`다(`requestRecordsSync`). 타자는 새 최고 기록 때 `rememberTyping`으로 타수와 정확도를 적는다.
+- 그 밖의 키: `ddanjit:salary-hide`(금액 가리기), `ddanjit:race`(마지막 경주표, 다시 보기용).
 
 ### `components/PolicyPage` — 하는 법·정책
 `title`, `back?`(하는 법은 `"/<기능>"`), 본문은 `h2`, `p`, `ul`.
@@ -134,5 +142,7 @@ import { Bag, Desk, ExitDoor, Person, Plant } from "@/components/office";
 움직임 줄이기 설정은 CSS 애니메이션·전환을 전역에서 끈다. JS로 움직이는 화면은 직접 확인한다.
 
 ## 검색과 미리보기
-페이지마다 `metadata`에 `title`(이름만), `description`, `alternates.canonical`을 적는다. OG 이미지는 공통 그림이 물려진다. `openGraph`를 직접 쓰면
-공통 값이 통째로 바뀌므로 쓰지 않는다. 광고(`AdSlot`)는 새로 넣지 않는다(D27).
+페이지마다 `metadata`에 `title`(이름만), `description`, `alternates.canonical`을 적는다. 게임 폴더마다 `opengraph-image.png`(1200×630)와
+`.alt.txt`가 있다. 그림은 임시 화면을 브라우저로 찍어 만든 고정 그림이다(D30). `openGraph`를 직접 쓰면 공통 값이 통째로 바뀌므로
+쓸 때는 `lib/site`의 `OPEN_GRAPH`를 함께 펼친다. 도전 링크의 제목과 설명은 `lib/share/challenge`가 주소 값으로 만든다(칼퇴, 타자).
+홈 화면 추가 설정은 `app/manifest.ts`다. 광고(`AdSlot`)는 새로 넣지 않는다(D27).
