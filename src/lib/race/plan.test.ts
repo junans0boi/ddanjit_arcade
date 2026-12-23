@@ -3,13 +3,14 @@ import { test } from "vitest";
 import { drawOrder } from "./draw.ts";
 import { MAX_SECONDS, MAX_SPREAD, MIN_SECONDS, planRace, type RacePlan, review, seededRandom, STEP } from "./plan.ts";
 import { rateAt, realSeconds, sampleTrack } from "./playback.ts";
-import type { PickMode } from "./roster.ts";
+import { MAX_RUNNERS, type PickMode } from "./roster.ts";
 
 /** 인원과 뽑기 방식마다 여러 판 */
 const plans: { plan: RacePlan; order: number[]; label: string }[] = [];
-for (let count = 2; count <= 12; count++) {
+for (let count = 2; count <= MAX_RUNNERS; count++) {
   for (const mode of ["last", "first"] as PickMode[]) {
-    for (let seed = 0; seed < 12; seed++) {
+    // 13명부터는 한 판이 무거워 판 수를 줄인다.
+    for (let seed = 0; seed < (count <= 12 ? 12 : 4); seed++) {
       const order = drawOrder(count);
       plans.push({ order, label: `${count}명 ${mode} ${seed}`, plan: planRace(order, mode, seededRandom(seed * 97 + count)) });
     }
@@ -74,6 +75,15 @@ test("판마다 사건과 전개가 다르다", () => {
   assert.ok(new Set(six.map(signature)).size >= 10);
   assert.ok(new Set(six.flatMap((p) => p.events.map((e) => e.line))).size >= 25);
   for (const p of six) assert.ok(p.events.length >= 4);
+});
+
+test("30명이어도 한 판을 만드는 데 오래 걸리지 않는다", () => {
+  const order = Array.from({ length: MAX_RUNNERS }, (_, i) => i);
+  planRace(order, "last", seededRandom(1));
+  const started = performance.now();
+  for (let seed = 0; seed < 10; seed++) planRace(order, seed % 2 ? "last" : "first", seededRandom(seed + 50));
+  // 출발을 누른 손가락이 기다리는 시간이다. 개발 기기에서 한 판 평균 0.03초쯤.
+  assert.ok((performance.now() - started) / 10 < 400);
 });
 
 test("같은 씨앗이면 같은 판이다", () => {

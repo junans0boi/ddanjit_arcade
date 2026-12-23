@@ -1,8 +1,12 @@
 /** 이름 명단. 이 브라우저에만 남고 서버로 보내지 않는다. */
 
 export const MIN_RUNNERS = 2;
-export const MAX_RUNNERS = 12;
+export const MAX_RUNNERS = 30;
+/** 이 인원부터는 한 사람씩 크게 그릴 자리가 없어 무리로 달린다: 작은 사람, 줄인 이름표. */
+export const CROWD_FROM = 13;
 export const NAME_MAX = 8;
+/** 무리로 달릴 때 이름표에 적는 글자 수 */
+export const TAG_MAX = 3;
 const RECENT_MAX = 3;
 
 /** last: 꼴찌를 뽑는다, first: 1등을 뽑는다 */
@@ -21,6 +25,31 @@ const segmenter = new Intl.Segmenter("ko", { granularity: "grapheme" });
 /** 제어 문자, 폭 없는 공백, 글 방향을 바꾸는 문자. 그림 글자를 잇는 문자(U+200D)는 둔다. */
 const INVISIBLE = /[\u0000-\u0009\u000b-\u001f\u007f\u200b\u200c\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g;
 
+const lettersOf = (name: string) => Array.from(segmenter.segment(name), (part) => part.segment);
+
+/**
+ * 무리 속 작은 이름표에 적을 이름들. 온전한 이름은 중계와 결과에 나온다.
+ * 앞 세 글자가 겹치면("김민수", "김민수2", "김민수12") 끝의 번호나 끝 글자를 살려 구분한다("김민2", "김12").
+ */
+export function tagNames(names: readonly string[]): string[] {
+  const used = new Set(names.filter((name) => lettersOf(name).length <= TAG_MAX));
+  return names.map((name) => {
+    const letters = lettersOf(name);
+    if (letters.length <= TAG_MAX) return name;
+    const number = /\d+$/.exec(name)?.[0] ?? "";
+    const cuts = [
+      letters.slice(0, TAG_MAX),
+      number && number.length < TAG_MAX ? [...letters.slice(0, TAG_MAX - number.length), number] : [],
+      [...letters.slice(0, TAG_MAX - 1), ...letters.slice(-1)],
+      [...letters.slice(0, 1), ...letters.slice(1 - TAG_MAX)],
+      letters.slice(-TAG_MAX),
+    ].map((cut) => cut.join("").trim());
+    const tag = cuts.find((cut) => cut && !used.has(cut)) ?? cuts[0];
+    used.add(tag);
+    return tag;
+  });
+}
+
 export function parseRoster(text: string): Roster {
   const used = new Set<string>();
   let cut = false;
@@ -33,7 +62,7 @@ export function parseRoster(text: string): Roster {
     .map((name) => name.trim().replace(/\s+/g, " "))
     .filter(Boolean)
     .map((name) => {
-      const letters = Array.from(segmenter.segment(name), (part) => part.segment);
+      const letters = lettersOf(name);
       if (letters.length <= NAME_MAX) return name;
       cut = true;
       return letters.slice(0, NAME_MAX).join("").trim();

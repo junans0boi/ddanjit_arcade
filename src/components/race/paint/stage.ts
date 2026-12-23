@@ -3,6 +3,7 @@ import type { EventIcon } from "@/content/race/events";
 import { captionAt, makeCaptions } from "@/lib/race/captions";
 import { type RacePlan, STEP } from "@/lib/race/plan";
 import { rateAt, sampleTrack, slowness } from "@/lib/race/playback";
+import { CROWD_FROM, tagNames } from "@/lib/race/roster";
 import { isPaused } from "@/lib/pause";
 import { type Backdrop, bakeBackdrop, WALL } from "./backdrop";
 import { makeIcon } from "./icons";
@@ -45,6 +46,9 @@ const ease = (value: number) => {
 export function runStage({ canvas, caption, plan, names, onRanks, onEnd }: StageOptions): () => void {
   const ctx = canvas.getContext("2d", { alpha: false });
   const count = names.length;
+  /** 무리 모드: 사람을 줄보다 크게 겹쳐 그리고, 이름표는 줄여서 옆에 단다. */
+  const herd = count >= CROWD_FROM;
+  const tags = herd ? tagNames(names) : [];
   const last = plan.mode === "last";
   const captions = makeCaptions(plan, names);
   const lastIn = plan.finish[plan.order[count - 1]];
@@ -52,6 +56,11 @@ export function runStage({ canvas, caption, plan, names, onRanks, onEnd }: Stage
   const { picked, decisive } = plan;
   const font = getComputedStyle(canvas).fontFamily;
   const eventsOf = names.map((_, i) => plan.events.filter((event) => event.runner === i));
+  /** 사람마다 끝 순위(0부터) */
+  const rankOf: number[] = [];
+  plan.order.forEach((runner, rank) => {
+    rankOf[runner] = rank;
+  });
 
   // 화면 크기에 따라 다시 만드는 것
   let width = 0;
@@ -94,9 +103,11 @@ export function runStage({ canvas, caption, plan, names, onRanks, onEnd }: Stage
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     scale = width / VIEW;
-    lane = Math.min(128, (height - Math.max(96, height * 0.16)) / count);
+    const wallMin = herd ? Math.max(76, height * 0.13) : Math.max(96, height * 0.16);
+    lane = Math.min(128, (height - wallMin) / count);
     wall = height - lane * count;
-    unit = Math.min(lane * 0.9, 118) / 56;
+    // 무리에서는 줄이 좁아도 사람이 점이 되지 않게, 윗줄에 겹쳐 가며 24px쯤은 지킨다.
+    unit = (herd ? Math.max(lane * 0.9, Math.min(lane * 1.9, 24)) : Math.min(lane * 0.9, 118)) / 56;
     labels = new Map();
     icons = new Map();
     sprites = names.map((_, i) => makeRunnerSprite(LOOKS[i], (i === picked ? Math.max(unit * 1.25, 3.2) : unit * 1.25) * dpr));
@@ -106,6 +117,10 @@ export function runStage({ canvas, caption, plan, names, onRanks, onEnd }: Stage
     for (let i = 0; i < count; i++) nameLabel(i);
     for (let rank = 1; rank <= count; rank++) rankLabel(rank);
     markLabel();
+    if (herd) {
+      for (let i = 0; i < count; i++) smallName(i);
+      for (let rank = 1; rank <= count; rank++) smallRank(rank);
+    }
     for (const event of plan.events) icon(event.icon);
   }
 
@@ -150,6 +165,10 @@ export function runStage({ canvas, caption, plan, names, onRanks, onEnd }: Stage
   const markLabel = () =>
     label(last ? "꼴찌" : "1등", last ? "#ffffff" : INK, last ? "#c62839" : "#ffd23f", nameSize());
 
+  const smallSize = () => clamp(lane * 0.78, 8.5, 13);
+  const smallName = (i: number) => label(tags[i], LOOKS[i].text, LOOKS[i].suit, smallSize());
+  const smallRank = (rank: number) => label(`${rank}등`, INK, "#ffffff", smallSize());
+
   function icon(name: EventIcon): HTMLCanvasElement {
     let image = icons.get(name);
     if (!image) {
@@ -158,7 +177,7 @@ export function runStage({ canvas, caption, plan, names, onRanks, onEnd }: Stage
     }
     return image;
   }
-  const iconSize = () => clamp(lane * 0.62, 26, 46);
+  const iconSize = () => (herd ? clamp(lane * 1.5, 16, 26) : clamp(lane * 0.62, 26, 46));
 
   /** 위치와 몸짓을 정한다. */
   function pose(t: number) {
@@ -314,12 +333,13 @@ export function runStage({ canvas, caption, plan, names, onRanks, onEnd }: Stage
       ctx.fillStyle = FLOORS[zone.id];
       ctx.fillRect(from, wall, to - from, height - wall + 1);
       ctx.fillStyle = SEAMS[zone.id];
-      for (let n = 1; n < count; n++) ctx.fillRect(from, wall + lane * n - 1, to - from, 1.5);
+      // 무리에서는 줄 사이 금을 긋지 않는다. 촘촘한 줄무늬가 사람보다 먼저 보인다.
+      if (!herd) for (let n = 1; n < count; n++) ctx.fillRect(from, wall + lane * n - 1, to - from, 1.5);
       const gap = zone.id === "street" ? 90 : 60;
       for (let x = Math.ceil((cam - 10) / gap) * gap; toX(x) < to; x += gap) {
         if (toX(x) < from) continue;
         if (zone.id === "street") {
-          for (let n = 0; n < count; n++) ctx.fillRect(toX(x), wall + lane * (n + 0.5), 30 * scale, 2.5);
+          for (let n = herd ? 1 : 0; n < count; n += herd ? 3 : 1) ctx.fillRect(toX(x), wall + lane * (n + 0.5), 30 * scale, 2.5);
         } else ctx.fillRect(toX(x), wall, 1.5, height - wall);
       }
       if (i > 0) {
@@ -335,7 +355,7 @@ export function runStage({ canvas, caption, plan, names, onRanks, onEnd }: Stage
     }
     const goal = toX(plan.length);
     if (goal < width + 30) {
-      const cell = Math.min(12, lane / 4);
+      const cell = clamp(lane / 4, 6, 12);
       for (let y = wall, row = 0; y < height; y += cell, row++) {
         for (let column = 0; column < 3; column++) {
           ctx.fillStyle = (row + column) % 2 ? INK : "#ffffff";
@@ -391,7 +411,8 @@ export function runStage({ canvas, caption, plan, names, onRanks, onEnd }: Stage
     ctx.fillRect(x + 6, wall, 62 * scale, height - wall);
     ctx.fillStyle = "#f4f6ff";
     for (let n = 0; n < 4; n++) {
-      for (let i = 0; i < count; i++) ctx.fillRect(x + (12 + n * 15) * scale, wall + lane * i + 3, 8 * scale, lane - 6);
+      if (herd) ctx.fillRect(x + (12 + n * 15) * scale, wall + 5, 8 * scale, height - wall - 8);
+      else for (let i = 0; i < count; i++) ctx.fillRect(x + (12 + n * 15) * scale, wall + lane * i + 3, 8 * scale, lane - 6);
     }
     ctx.fillStyle = go ? "#43d98b" : "#ff4d5e";
     ctx.fillRect(x, wall, 6, height - wall);
@@ -484,14 +505,28 @@ export function runStage({ canvas, caption, plan, names, onRanks, onEnd }: Stage
   function drawTag(ctx: CanvasRenderingContext2D, t: number, i: number, alpha: number) {
     const me = states[i];
     const done = t >= plan.finish[i];
-    const name = nameLabel(i);
-    const mark = i === extreme && t > 1.2 ? markLabel() : done ? rankLabel(plan.order.indexOf(i) + 1) : null;
-    const total = name.w + (mark ? mark.w - 3 : 0);
-    const left = clamp(me.x - total / 2, 3, width - total - 3);
-    const top = Math.max(me.y - me.k * 51 - name.h * 0.86, 2);
+    const marked = i === extreme && t > 1.2;
     ctx.globalAlpha = alpha;
-    if (mark) ctx.drawImage(mark.image, left, top, mark.w, mark.h);
-    ctx.drawImage(name.image, left + total - name.w, top, name.w, name.h);
+    if (herd && !marked) {
+      // 줄인 이름표를 제 줄 안에서 등 뒤에 단다. 뒤에 자리가 없으면 앞에 단다.
+      const name = smallName(i);
+      const mark = done ? smallRank(rankOf[i] + 1) : null;
+      const total = name.w + (mark ? mark.w - 2 : 0);
+      const behind = me.x - me.k * 15 - total;
+      const left = behind >= 2 ? behind : Math.min(me.x + me.k * 15, width - total - 2);
+      const top = me.y - me.k * 14 - name.h / 2;
+      if (mark) ctx.drawImage(mark.image, left, top, mark.w, mark.h);
+      ctx.drawImage(name.image, left + total - name.w, top, name.w, name.h);
+    } else {
+      // 무리에서도 지금 뽑힐 자리에 있는 사람만은 온전한 이름을 머리 위에 크게 단다.
+      const name = nameLabel(i);
+      const mark = marked ? markLabel() : done ? rankLabel(rankOf[i] + 1) : null;
+      const total = name.w + (mark ? mark.w - 3 : 0);
+      const left = clamp(me.x - total / 2, 3, width - total - 3);
+      const top = Math.max(me.y - me.k * 51 - name.h * 0.86, 2);
+      if (mark) ctx.drawImage(mark.image, left, top, mark.w, mark.h);
+      ctx.drawImage(name.image, left + total - name.w, top, name.w, name.h);
+    }
 
     if (!done) {
       for (const event of eventsOf[i]) {

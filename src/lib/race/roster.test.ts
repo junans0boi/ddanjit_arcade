@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { EMPTY_SETUP, numbered, parseRoster, parseSetup, rememberRoster } from "./roster.ts";
+import { EMPTY_SETUP, numbered, parseRoster, parseSetup, rememberRoster, tagNames } from "./roster.ts";
 
 test("줄바꿈과 쉼표로 나누고 빈 줄은 버린다", () => {
   const roster = parseRoster("민수\n\n  지현 , 도윤,,\r\n   \n서연，하준、유나\n");
@@ -28,13 +28,39 @@ test("보이지 않는 글자만 있는 줄은 빈 줄이다", () => {
   assert.deepEqual(parseRoster("\u200b\n민수\u202e\n\ufeff지현").names, ["민수", "지현"]);
 });
 
-test("0명, 1명, 13명은 시작할 수 없고 2명, 12명은 된다", () => {
+test("0명, 1명, 31명은 시작할 수 없고 2명, 13명, 30명은 된다", () => {
   assert.match(parseRoster("").error ?? "", /2명/);
   assert.match(parseRoster("민수").error ?? "", /한 명 더/);
-  assert.match(parseRoster(numbered(13)).error ?? "", /12명.*1명/);
-  assert.equal(parseRoster(numbered(2)).error, null);
-  assert.equal(parseRoster(numbered(12)).error, null);
-  assert.equal(parseRoster(numbered(12)).names.length, 12);
+  assert.match(parseRoster(numbered(31)).error ?? "", /30명.*1명/);
+  assert.match(parseRoster(numbered(45)).error ?? "", /30명.*15명/);
+  for (const count of [2, 12, 13, 30]) {
+    assert.equal(parseRoster(numbered(count)).error, null);
+    assert.equal(parseRoster(numbered(count)).names.length, count);
+  }
+});
+
+test("무리 속 이름표는 세 글자까지만 적는다", () => {
+  assert.deepEqual(tagNames(["민수", "30번", "박도윤 팀장", "이 대리님", "👨‍👩‍👧‍👦👨‍👩‍👧‍👦가나다"]), [
+    "민수",
+    "30번",
+    "박도윤",
+    "이 대",
+    "👨‍👩‍👧‍👦👨‍👩‍👧‍👦가",
+  ]);
+});
+
+test("줄인 이름표가 겹치면 끝 글자로 구분한다", () => {
+  assert.deepEqual(tagNames(["김민수2", "김민수", "김민수15", "김민수25", "김민수 팀장", "김민수 대리"]), [
+    "김민2",
+    "김민수",
+    "김15",
+    "김25",
+    "김민장",
+    "김민리",
+  ]);
+  // 숫자를 붙인 서른 명도 모두 다르다.
+  const thirty = parseRoster(Array.from({ length: 30 }, () => "김민수").join("\n")).names;
+  assert.equal(new Set(tagNames(thirty)).size, 30);
 });
 
 test("최근 명단은 셋까지, 같은 명단은 맨 앞으로 옮긴다", () => {
@@ -52,5 +78,14 @@ test("망가진 저장값은 버린다", () => {
     ...EMPTY_SETUP,
     recents: [["a", "b"]],
   });
-  assert.deepEqual(parseSetup({ text: "a\nb", mode: "first", recents: [] }), { text: "a\nb", mode: "first", recents: [] });
+  assert.deepEqual(parseSetup({ text: "a\nb", mode: "first", recents: [] }), {
+    text: "a\nb",
+    mode: "first",
+    recents: [],
+  });
+});
+
+test("30명 명단도 최근 명단에 남는다", () => {
+  const names = parseRoster(numbered(30)).names;
+  assert.deepEqual(parseSetup({ recents: [names] })?.recents, [names]);
 });

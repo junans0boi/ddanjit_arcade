@@ -6,7 +6,7 @@ import { GameShell } from "@/components/GameShell";
 import { track } from "@/lib/analytics/track";
 import { drawOrder, randomBelow } from "@/lib/race/draw";
 import { planRace, seededRandom } from "@/lib/race/plan";
-import { EMPTY_SETUP, parseSetup, rememberRoster, SETUP_KEY } from "@/lib/race/roster";
+import { CROWD_FROM, EMPTY_SETUP, parseSetup, rememberRoster, SETUP_KEY } from "@/lib/race/roster";
 import { useStored } from "@/lib/storage";
 import { LOOKS } from "./paint/runner";
 import { QuietReveal } from "./QuietReveal";
@@ -70,14 +70,18 @@ export function RaceGame() {
 
 function Aside({ phase, ranks }: { phase: Phase; ranks: number[] }) {
   if (phase.at === "race" && !phase.quiet) {
+    const crowd = ranks.length >= CROWD_FROM;
     // PC에만 자리가 있다. 폰에서는 경기 화면이 다 차지한다.
     return (
       <section className="max-lg:hidden">
         <h2 className="font-display text-xl">지금 순위</h2>
-        <ol className="mt-2">
+        <ol className={`mt-2 ${crowd ? "grid grid-cols-2 gap-x-4" : ""}`}>
           {ranks.map((runner, rank) => (
-            <li key={runner} className="flex items-center gap-3 border-b-2 border-line py-2">
-              <span className="w-10 font-display text-lg">{rank + 1}등</span>
+            <li
+              key={runner}
+              className={`flex min-w-0 items-center border-b-2 border-line ${crowd ? "gap-1.5 py-0.5 text-sm" : "gap-3 py-2"}`}
+            >
+              <span className={`shrink-0 font-display ${crowd ? "w-9" : "w-10 text-lg"}`}>{rank + 1}등</span>
               <span
                 className="truncate rounded-md px-2 font-bold"
                 style={{ background: LOOKS[runner].suit, color: LOOKS[runner].text }}

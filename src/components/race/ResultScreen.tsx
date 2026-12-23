@@ -4,12 +4,14 @@ import { useEffect, useRef } from "react";
 import { StampLine } from "@/components/attendance/StampLine";
 import { ShareActions } from "@/components/ShareActions";
 import { shareText } from "@/lib/race/result";
+import { CROWD_FROM } from "@/lib/race/roster";
 import { Portrait } from "./Portrait";
 import type { Race } from "./race";
 
 export function ResultScreen({ race, onAgain, onEdit }: { race: Race; onAgain: () => void; onEdit: () => void }) {
   const { names, plan } = race;
   const last = plan.mode === "last";
+  const crowd = names.length >= CROWD_FROM;
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   // 화면이 바뀐 것을 낭독기와 키보드 사용자가 알 수 있게 결과로 옮긴다.
@@ -34,14 +36,20 @@ export function ResultScreen({ race, onAgain, onEdit }: { race: Race; onAgain: (
         </button>
       </div>
 
-      <ol aria-label="전체 순위" className="grid grid-flow-col grid-cols-2 gap-x-5" style={{ gridTemplateRows: `repeat(${Math.ceil(names.length / 2)}, auto)` }}>
+      <ol
+        aria-label="전체 순위"
+        className={`grid grid-flow-col grid-cols-2 ${crowd ? "gap-x-3 text-[15px]" : "gap-x-5"}`}
+        style={{ gridTemplateRows: `repeat(${Math.ceil(names.length / 2)}, auto)` }}
+      >
         {plan.order.map((runner, rank) => (
           <li
             key={runner}
-            className={`flex min-w-0 items-center gap-2 border-b-2 border-line py-1 ${runner === plan.picked ? "text-lamp" : ""}`}
+            className={`flex min-w-0 items-center border-b-2 border-line ${crowd ? "gap-1.5 py-0.5" : "gap-2 py-1"} ${
+              runner === plan.picked ? "text-lamp" : ""
+            }`}
           >
-            <span className="w-10 shrink-0 font-display text-lg">{rank + 1}등</span>
-            <Portrait index={runner} size={34} />
+            <span className={`shrink-0 font-display ${crowd ? "w-9" : "w-10 text-lg"}`}>{rank + 1}등</span>
+            <Portrait index={runner} size={crowd ? 26 : 34} />
             <span className="min-w-0 leading-tight break-all">{names[runner]}</span>
           </li>
         ))}

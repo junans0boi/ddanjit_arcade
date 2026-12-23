@@ -96,8 +96,22 @@ function eventsPerRunner(count: number): number {
   if (count <= 2) return 3.2;
   if (count <= 4) return 2.4;
   if (count <= 8) return 1.6;
-  return 1.2;
+  if (count <= CALM_UNTIL) return 1.2;
+  // 사람이 많으면 한 사람에게 생기는 일을 줄여, 화면이 사건으로 덮이지 않게 한다.
+  return Math.max(0.6, 1.2 - (count - CALM_UNTIL) * 0.035);
 }
+
+/** 이 인원까지는 무리를 따로 묶어 주지 않는다. */
+const CALM_UNTIL = 12;
+
+/**
+ * 뒤처진 사람이 따라붙는 힘. 사람이 많을수록 맨 앞과 맨 뒤가 벌어지기 쉬워서,
+ * 한 화면에 담기도록 조금 더 세게 당긴다. 누구에게나 똑같이 걸린다.
+ */
+const packPull = (count: number) => (count <= CALM_UNTIL ? 1 : 1 + (count - CALM_UNTIL) / 25);
+
+/** 볼 만한 경기를 찾아 다시 만들어 보는 횟수. 사람이 많으면 한 번이 오래 걸리니 줄인다. */
+const maxTries = (count: number) => (count <= CALM_UNTIL ? 500 : Math.round(6000 / count));
 
 function runHeat(count: number, rng: Rng): Heat | null {
   const length = between(3900, 4500, rng);
@@ -150,6 +164,7 @@ function runHeat(count: number, rng: Rng): Heat | null {
     }
   }
 
+  const pull = packPull(count);
   const tracks = wave.map(() => new Float32Array(CAPACITY));
   const x = new Float64Array(count);
   const v = new Float64Array(count);
@@ -195,7 +210,7 @@ function runHeat(count: number, rng: Rng): Heat | null {
       let target =
         SPEED *
         (1 + me.size * (Math.sin(now * me.a + me.pa) + Math.sin(now * me.b + me.pb))) *
-        (1 + Math.max(-0.1, Math.min(0.2, (mean - x[i]) / 750)));
+        (1 + pull * Math.max(-0.1, Math.min(0.2, (mean - x[i]) / 750)));
       if (now < me.react) target = 0;
       // 마지막 직선에서는 모두 힘을 낸다.
       if (x[i] > length - 520) target *= 1.08;
@@ -379,7 +394,8 @@ export function planRace(order: readonly number[], mode: PickMode, rng: Rng): Ra
   const wantsFlip = rng() < 0.65;
   let best: Heat | null = null;
   let bestFlaw = Infinity;
-  for (let i = 0; bestFlaw > 0 && (i < 500 || best === null); i++) {
+  const tries = maxTries(count);
+  for (let i = 0; bestFlaw > 0 && (i < tries || best === null); i++) {
     const heat = runHeat(count, rng);
     if (!heat) continue;
     const found = flaw(review(heat, mode), wantsFlip);

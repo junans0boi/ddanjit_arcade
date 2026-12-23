@@ -1,6 +1,6 @@
 "use client";
 
-import { MAX_RUNNERS, numbered, parseRoster, type PickMode, type Setup } from "@/lib/race/roster";
+import { CROWD_FROM, MAX_RUNNERS, numbered, parseRoster, type PickMode, type Setup } from "@/lib/race/roster";
 import { LOOKS } from "./paint/runner";
 import { Portrait } from "./Portrait";
 
@@ -8,7 +8,7 @@ const MODES: { mode: PickMode; label: string }[] = [
   { mode: "last", label: "꼴찌 뽑기" },
   { mode: "first", label: "1등 뽑기" },
 ];
-const COUNTS = [2, 4, 6, 8, 12];
+const COUNTS = [4, 8, 12, 20, 30];
 
 export function SetupScreen({
   setup,
@@ -21,6 +21,8 @@ export function SetupScreen({
 }) {
   const { names, cut, renamed, error } = parseRoster(setup.text);
   const empty = names.length === 0;
+  const crowd = names.length >= CROWD_FROM;
+  const lines = setup.text.split("\n").length;
   const notes = [
     cut && "긴 이름은 여덟 글자로 줄였어요.",
     renamed && "같은 이름은 뒤에 숫자를 붙였어요.",
@@ -60,7 +62,8 @@ export function SetupScreen({
         </div>
         <textarea
           id="race-names"
-          rows={4}
+          // 명단이 길면 칸도 따라 길어진다. 그 뒤로는 칸 안에서 넘긴다.
+          rows={Math.max(4, Math.min(8, lines))}
           className="field mt-1.5 block resize-none leading-7"
           placeholder={"한 줄에 한 명, 쉼표도 돼요\n민수\n지현, 도윤"}
           autoComplete="off"
@@ -90,12 +93,17 @@ export function SetupScreen({
       </div>
 
       {!empty && (
-        <ul aria-label="출발선" className="grid grid-cols-4 gap-x-1 gap-y-2 sm:grid-cols-6">
+        <ul
+          aria-label="출발선"
+          className={`grid gap-x-1 ${crowd ? "grid-cols-5 gap-y-1.5 sm:grid-cols-8" : "grid-cols-4 gap-y-2 sm:grid-cols-6"}`}
+        >
           {names.slice(0, MAX_RUNNERS).map((name, i) => (
             <li key={i} className="flex min-w-0 flex-col items-center">
-              <Portrait index={i} size={54} />
+              <Portrait index={i} size={crowd ? 38 : 54} />
               <span
-                className="mt-1 max-w-full rounded-md px-1.5 text-center text-[13px] leading-snug font-bold break-all"
+                className={`max-w-full rounded-md text-center leading-snug font-bold break-all ${
+                  crowd ? "mt-0.5 px-1 text-[11px]" : "mt-1 px-1.5 text-[13px]"
+                }`}
                 style={{ background: LOOKS[i].suit, color: LOOKS[i].text }}
               >
                 {name}
