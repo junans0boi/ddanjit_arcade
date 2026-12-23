@@ -5,7 +5,18 @@ import { type Choice, countOf, fillOf, ITEM_IDS, ITEMS, MAX_PRICE, priceOf } fro
 import { ItemIcon } from "./ItemIcon";
 
 /** 번 돈을 물건으로. 값은 가정값이고 바로 바꿀 수 있다. */
-export function Items({ earned, choice, onChange }: { earned: number; choice: Choice; onChange: (next: Choice) => void }) {
+export function Items({
+  earned,
+  choice,
+  hidden = false,
+  onChange,
+}: {
+  earned: number;
+  choice: Choice;
+  /** 개수에 물건값을 곱하면 번 돈이 나오므로 금액을 가리면 개수도 가린다. */
+  hidden?: boolean;
+  onChange: (next: Choice) => void;
+}) {
   const [draft, setDraft] = useState<string | null>(null);
   const { name, unit } = ITEMS[choice.item];
   const price = priceOf(choice);
@@ -19,10 +30,10 @@ export function Items({ earned, choice, onChange }: { earned: number; choice: Ch
   return (
     <section aria-label="물건으로 바꾸면" className="flex flex-col gap-2">
       <div className="flex items-center gap-3">
-        <ItemIcon item={choice.item} fill={fillOf(earned, price)} className="size-14 shrink-0" />
+        <ItemIcon item={choice.item} fill={hidden ? 0 : fillOf(earned, price)} className="size-14 shrink-0" />
         <div className="min-w-0">
           <p className="font-display text-2xl leading-tight tabular-nums">
-            {name} {countOf(earned, price)}
+            {name} {hidden ? <span aria-label="가림">●.●</span> : countOf(earned, price)}
             {unit}
           </p>
           {draft === null ? (

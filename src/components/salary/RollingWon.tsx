@@ -1,7 +1,20 @@
+import { MASK } from "@/lib/salary/earnings";
 import styles from "./salary.module.css";
 
 /** 살아 움직이는 금액. 소수 둘째 자리까지 보여 줘서 1초에 몇 원인 월급도 멈춰 보이지 않는다. */
-export function RollingWon({ value, live }: { value: number; live: boolean }) {
+export function RollingWon({ value, live, hidden = false }: { value: number; live: boolean; hidden?: boolean }) {
+  if (hidden) {
+    // 보이는 금액과 높이를 맞춰 가릴 때 아래 내용이 움직이지 않게 한다.
+    return (
+      <p className="flex h-[60px] items-center font-display text-4xl leading-none whitespace-nowrap">
+        <span className="sr-only">금액을 가렸어요</span>
+        <span aria-hidden="true">
+          {MASK}
+          <span className="ml-1 text-[0.7em]">원</span>
+        </span>
+      </p>
+    );
+  }
   const [whole, cents] = (Math.floor(value * 100) / 100).toFixed(2).split(".");
   const text = Number(whole).toLocaleString("ko-KR");
   // 길면 글자를 줄여 한 줄에 둔다.

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import { earningsAt, parseTime, type SalaryInput } from "./earnings.ts";
-import { farewellOf, FAREWELLS, shareOf } from "./message.ts";
+import { farewellOf, FAREWELLS, maskShareText, shareOf } from "./message.ts";
 
-const input: SalaryInput = { monthly: 3_210_000, start: "09:00", end: "18:00", workDays: 20, offDays: [0, 6] };
+const input: SalaryInput = { monthly: 3_210_000, start: "09:00", end: "18:00", workDays: 20, offDays: [0, 6], lunch: null };
 const shareAt = (day: number, time: string, withAmount: boolean) =>
   shareOf(earningsAt(input, new Date(2026, 11, day, 0, 0, parseTime(time)!)), withAmount);
 
@@ -26,4 +26,13 @@ test("마무리 한마디는 날마다 바뀌고 같은 날에는 같다", () =>
   const week = ["21", "22", "23", "24", "25"].map((day) => farewellOf(`2026-12-${day}`));
   assert.equal(new Set(week).size, 5);
   assert.equal(new Set(FAREWELLS).size, FAREWELLS.length);
+});
+
+test("금액을 가리면 화면에 보이는 공유 글에서도 번 돈이 빠진다", () => {
+  const earnings = earningsAt(input, new Date(2026, 11, 22, 0, 0, parseTime("13:30")!));
+  const shown = maskShareText(shareOf(earnings, true).text, earnings);
+  assert.match(shown, /오늘 번 돈 ●●●●●원/);
+  assert.doesNotMatch(shown, /\d,\d{3}/);
+  const plain = shareOf(earnings, false).text;
+  assert.equal(maskShareText(plain, earnings), plain);
 });

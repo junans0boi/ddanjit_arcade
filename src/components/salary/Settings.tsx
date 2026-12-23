@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Icon } from "@/components/Icon";
 import { Person } from "@/components/office";
-import { DEFAULT_OFF_DAYS, type SalaryInput, suggestWorkDays, validate } from "@/lib/salary/earnings";
+import { DEFAULT_LUNCH, DEFAULT_OFF_DAYS, type SalaryInput, suggestWorkDays, validate } from "@/lib/salary/earnings";
 
 /** 월요일부터 보여 준다. 값은 Date의 요일(일요일 0) */
 const WEEK = [
@@ -22,11 +22,16 @@ const WEEK = [
  */
 export function Settings({
   initial,
+  hidden,
+  onToggleHidden,
   onSave,
   onCancel,
   onErase,
 }: {
   initial: SalaryInput | null;
+  /** 금액을 가리는 중이면 월급 칸의 숫자도 점으로 보인다. */
+  hidden: boolean;
+  onToggleHidden: () => void;
   onSave: (input: SalaryInput) => void;
   onCancel: () => void;
   onErase: () => void;
@@ -36,10 +41,20 @@ export function Settings({
   const [end, setEnd] = useState(initial?.end ?? "18:00");
   const [offDays, setOffDays] = useState<number[]>(initial?.offDays ?? [...DEFAULT_OFF_DAYS]);
   const [workDays, setWorkDays] = useState(String(initial?.workDays ?? suggestWorkDays(DEFAULT_OFF_DAYS)));
+  // 처음 켜는 사람은 점심을 빼고 시작한다. 이미 쓰던 사람은 저장한 대로 둔다.
+  const [lunchOn, setLunchOn] = useState(initial ? initial.lunch !== null : true);
+  const [lunch, setLunch] = useState(initial?.lunch ?? DEFAULT_LUNCH);
   const [error, setError] = useState("");
 
   function submit() {
-    const input = { monthly: Math.round(Number(monthly) * 10_000), start, end, workDays: Number(workDays), offDays };
+    const input = {
+      monthly: Math.round(Number(monthly) * 10_000),
+      start,
+      end,
+      workDays: Number(workDays),
+      offDays,
+      lunch: lunchOn ? lunch : null,
+    };
     const problem = validate(input);
     if (problem) setError(problem);
     else onSave(input);
@@ -65,7 +80,7 @@ export function Settings({
         월급
         <span className="flex items-center gap-2">
           <input
-            className="field min-h-14 min-w-0 flex-1 text-right font-display text-3xl font-normal"
+            className={`field min-h-14 min-w-0 flex-1 text-right font-display text-3xl font-normal ${hidden ? "[-webkit-text-security:disc]" : ""}`}
             inputMode="decimal"
             autoComplete="off"
             placeholder="300"
@@ -80,6 +95,13 @@ export function Settings({
         </span>
         <span className="text-sm font-normal text-muted">통장에 들어오는 금액을 넣으면 가장 실감 나요.</span>
       </label>
+      <label className="-my-2 flex min-h-11 cursor-pointer items-center gap-2.5">
+        <input type="checkbox" className="size-5 shrink-0 accent-ink" checked={hidden} onChange={onToggleHidden} />
+        <span className="flex flex-wrap items-baseline gap-x-2">
+          금액 가리기
+          <span className="text-sm text-muted">옆자리에서 숫자가 안 보여요</span>
+        </span>
+      </label>
       <div className="grid gap-3 min-[360px]:grid-cols-2">
         <label className="flex min-w-0 flex-col gap-1 font-bold">
           출근
@@ -90,11 +112,23 @@ export function Settings({
           <input className="field" type="time" value={end} onChange={(event) => setEnd(event.target.value)} />
         </label>
       </div>
+      <label className="-my-2 flex min-h-11 cursor-pointer items-center gap-2.5">
+        <input
+          type="checkbox"
+          className="size-5 shrink-0 accent-ink"
+          checked={lunchOn}
+          onChange={(event) => setLunchOn(event.target.checked)}
+        />
+        <span className="flex flex-wrap items-baseline gap-x-2">
+          점심 1시간 빼기
+          <span className="text-sm text-muted">{lunchOn ? `${lunch}부터는 금액이 쉬어요` : "점심에도 금액이 올라요"}</span>
+        </span>
+      </label>
 
       <details className="group border-y border-line">
         <summary className="flex min-h-12 cursor-pointer items-center gap-2">
           <span className="font-bold">더 정확하게</span>
-          <span className="ml-auto text-sm text-muted">쉬는 요일, 한 달 근무일</span>
+          <span className="ml-auto text-sm text-muted">쉬는 요일, 근무일, 점심 시각</span>
           <Icon name="arrow" className="size-5 rotate-90 text-muted group-open:-rotate-90" />
         </summary>
         <div className="flex flex-col gap-4 pt-1 pb-4">
@@ -129,6 +163,17 @@ export function Settings({
               일
             </span>
           </label>
+          {lunchOn && (
+            <label className="flex items-center justify-between gap-3 font-bold">
+              점심 시작
+              <input
+                className="field w-36 font-normal"
+                type="time"
+                value={lunch}
+                onChange={(event) => setLunch(event.target.value)}
+              />
+            </label>
+          )}
         </div>
       </details>
 

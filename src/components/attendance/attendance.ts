@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { requestRecordsSync } from "@/components/records/records";
 import { track } from "@/lib/analytics/track";
 import {
   ATTENDANCE_KEY,
@@ -24,6 +25,8 @@ export function finishGame(slug: GameSlug, options?: FinishOptions): FinishResul
   track("complete", slug);
   const { state, result } = finish(readStored(ATTENDANCE_KEY, parseAttendance, EMPTY), slug, kstDate(), options);
   writeStored(ATTENDANCE_KEY, state);
+  // 오래된 날이 저장값에서 밀려나기 전에 내 기록 장부에 옮겨 둔다.
+  if (slug === "kaltoe" || slug === "nunchi") requestRecordsSync();
   return result;
 }
 

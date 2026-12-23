@@ -12,6 +12,9 @@ import {
   formatDuration,
   formatWon,
   localDate,
+  MASK,
+  MASKED_WON,
+  parseHidden,
   parseSaved,
   type SalaryInput,
 } from "@/lib/salary/earnings";
@@ -27,6 +30,7 @@ import { SharePanel } from "./SharePanel";
 const INPUT_KEY = "ddanjit:salary";
 const ITEM_KEY = "ddanjit:salary-item";
 const TODAY_KEY = "ddanjit:salary-today";
+const HIDE_KEY = "ddanjit:salary-hide";
 
 function parseOverride(data: unknown): DayOverride | null {
   if (typeof data !== "object" || data === null) return null;
@@ -57,12 +61,15 @@ function Clock({ input, onEdit }: { input: SalaryInput; onEdit: () => void }) {
   const now = useNow(paused);
   const [override, setOverride] = useStored<DayOverride | null>(TODAY_KEY, parseOverride, null);
   const [choice, setChoice] = useStored(ITEM_KEY, parseChoice, DEFAULT_CHOICE);
+  const [hidden, setHidden] = useStored(HIDE_KEY, parseHidden, false);
   const [shared, setShared] = useState<Earnings | null>(null);
 
   const today = localDate(now);
   const earnings = earningsAt(input, now, override);
-  const { phase, earned, daily, perSecond, progress, secondsLeft, fromYesterday } = earnings;
+  const { phase, earned, daily, perSecond, progress, secondsLeft, fromYesterday, onBreak, breakLeft } = earnings;
   const working = phase === "working";
+  /** 금액이 오르는 중 */
+  const earning = working && !onBreak;
 
   const aside = (
     <section aria-labelledby="salary-detail" className="flex flex-col gap-3">
@@ -72,17 +79,21 @@ function Clock({ input, onEdit }: { input: SalaryInput; onEdit: () => void }) {
       <dl className="[&>div]:flex [&>div]:min-h-11 [&>div]:items-center [&>div]:justify-between [&>div]:border-b [&>div]:border-line">
         <div>
           <dt className="text-muted">하루 몫</dt>
-          <dd>{formatWon(daily)}</dd>
+          <dd>{hidden ? MASKED_WON : formatWon(daily)}</dd>
         </div>
         <div>
           <dt className="text-muted">1초에</dt>
-          <dd>{perSecond.toFixed(2)}원</dd>
+          <dd>{hidden ? MASK : perSecond.toFixed(2)}원</dd>
         </div>
         <div>
           <dt className="text-muted">근무 시간</dt>
           <dd>
             {input.start}~{input.end}
           </dd>
+        </div>
+        <div>
+          <dt className="text-muted">점심</dt>
+          <dd>{input.lunch ? `${input.lunch}부터 1시간 빼요` : "빼지 않아요"}</dd>
         </div>
       </dl>
       <div className="grid grid-cols-2 gap-2.5">
@@ -100,21 +111,32 @@ function Clock({ input, onEdit }: { input: SalaryInput; onEdit: () => void }) {
         </button>
       </div>
       <p className="text-sm text-muted">
-        재미로 보는 참고용 계산이에요. 세금, 4대 보험, 수당, 점심시간은 따로 셈하지 않아요.
+        재미로 보는 참고용 계산이에요. 세금, 4대 보험, 수당은 따로 셈하지 않아요.
+        {!input.lunch && " 점심시간은 “입력값 바꾸기”에서 뺄 수 있어요."}
       </p>
     </section>
   );
 
   return (
     <GameShell title="월급 시계" rulesHref="/salary/rules" tone="day" aside={aside}>
-      <OfficeDay now={now} phase={phase} progress={progress} moving={working && !paused} />
+      <OfficeDay now={now} phase={phase} progress={progress} moving={earning && !paused} />
 
       <div className="flex flex-col items-center gap-2 text-center">
-        <p className="text-muted">{LABEL[phase]}</p>
-        <RollingWon value={earned} live={working} />
+        <p className="flex items-center gap-2 text-muted">
+          {onBreak ? "점심시간" : LABEL[phase]}
+          <button
+            type="button"
+            onClick={() => setHidden(!hidden)}
+            className="-my-2.5 min-h-11 cursor-pointer text-sm underline underline-offset-4"
+          >
+            {hidden ? "금액 보기" : "금액 가리기"}
+          </button>
+        </p>
+        <RollingWon value={earned} live={earning} hidden={hidden} />
+        {onBreak && <p className="text-sm text-muted">금액도 밥 먹으러 갔어요. {formatDuration(breakLeft)} 뒤에 다시 올라요.</p>}
       </div>
 
-      {(working || phase === "done") && <Items earned={earned} choice={choice} onChange={setChoice} />}
+      {(working || phase === "done") && <Items earned={earned} choice={choice} hidden={hidden} onChange={setChoice} />}
 
       <div className="border-t border-line pt-3 text-center">
         {working || phase === "before" ? (
@@ -133,7 +155,7 @@ function Clock({ input, onEdit }: { input: SalaryInput; onEdit: () => void }) {
       </div>
 
       {shared ? (
-        <SharePanel earnings={shared} onClose={() => setShared(null)} />
+        <SharePanel earnings={shared} hidden={hidden} onClose={() => setShared(null)} />
       ) : (
         <button
           type="button"
@@ -152,6 +174,7 @@ function Clock({ input, onEdit }: { input: SalaryInput; onEdit: () => void }) {
 
 export function SalaryClock() {
   const [input, setInput, ready] = useStored<SalaryInput | null>(INPUT_KEY, parseSaved, null);
+  const [hidden, setHidden] = useStored(HIDE_KEY, parseHidden, false);
   const [editing, setEditing] = useState(false);
 
   if (ready && input && !editing) return <Clock input={input} onEdit={() => setEditing(true)} />;
@@ -161,6 +184,8 @@ export function SalaryClock() {
       {ready && (
         <Settings
           initial={input}
+          hidden={hidden}
+          onToggleHidden={() => setHidden(!hidden)}
           onSave={(next) => {
             // 값을 고칠 때는 다시 세지 않는다.
             if (!input) track("start", "salary");
@@ -169,7 +194,7 @@ export function SalaryClock() {
           }}
           onCancel={() => setEditing(false)}
           onErase={() => {
-            [INPUT_KEY, ITEM_KEY, TODAY_KEY].forEach(removeStored);
+            [INPUT_KEY, ITEM_KEY, TODAY_KEY, HIDE_KEY].forEach(removeStored);
             setEditing(false);
           }}
         />
