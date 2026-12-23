@@ -33,12 +33,13 @@ export function SharePanel({
           <span>
             오늘 번 돈도 넣기
             <span className="block text-sm text-muted">
-              받는 사람이 월급을 어림할 수 있어요.{hidden && withAmount && " 보내는 글에는 금액이 그대로 들어가요."}
+              받는 사람이 월급을 어림할 수 있어요.{hidden && withAmount && " 보내는 글에는 금액이 그대로 들어가요. 가린 동안에는 이미지 저장을 숨겨요."}
             </span>
           </span>
         </label>
       )}
-      <ShareActions slug="salary" text={text} url="/salary" card={card} />
+      {/* 이미지 미리보기는 금액을 화면에 크게 띄운다. 가린 동안에는 내놓지 않는다. */}
+      <ShareActions slug="salary" text={text} url="/salary" card={hidden && withAmount ? undefined : card} />
       <button type="button" className="btn-secondary -mt-3" onClick={onClose}>
         공유 접기
       </button>
