@@ -25,6 +25,7 @@ import {
   EMPTY_DAY,
   EMPTY_STORE,
   KALTOE_KEY,
+  markFirstExit,
   parseStore,
   replay,
   retry,
@@ -39,6 +40,7 @@ import { useToday } from "@/lib/useToday";
 import { Board } from "./Board";
 import { DayList } from "./DayList";
 import { Result } from "./Result";
+import { useTally } from "./useTally";
 
 /** 들킨 뒤 처음 자리로 가기까지, 나간 뒤 결과가 나오기까지 */
 const CAUGHT_MS = 780;
@@ -132,6 +134,8 @@ function Play({ daily, isToday, day, guided, challenge, onStart, onToday }: Play
 
   const state = scene?.state ?? replay(puzzle, day.moves);
   const showResult = state.status === "out" && !scene;
+  // 문을 나서는 장면 동안 미리 받아 두면 결과가 뜬 뒤에 화면이 밀리지 않는다.
+  const tally = useTally(date, isToday, state.status === "out");
 
   useEffect(() => {
     if (!scene || paused) return;
@@ -159,7 +163,8 @@ function Play({ daily, isToday, day, guided, challenge, onStart, onToday }: Play
     if (!before.started) track("start", "kaltoe");
     onStart();
     setNope((last) => ({ ...last, active: false }));
-    save(next);
+    // 집계에는 오늘 판을 처음 나간 등급만 보낸다. 자정이 지난 판은 지난 판이다.
+    save(markFirstExit(before, next, best, date === kstDate()));
     if (!guided && after.hasBag && (after.steps > 2 || next.caught > 0)) endGuide();
     if (after.status === "caught") {
       setScene({ state: after, bubble: { guard: catcherOf(after), line: caughtLine(no, before.caught) } });
@@ -224,6 +229,7 @@ function Play({ daily, isToday, day, guided, challenge, onStart, onToday }: Play
           day={day}
           steps={state.steps}
           challenge={challenge}
+          tally={tally}
           focus={justFinished}
           onRetry={restart}
           onToday={onToday}
