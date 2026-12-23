@@ -82,9 +82,17 @@ export interface NunchiState {
   /** 날짜 오름차순 */
   answers: Answer[];
   results: Record<string, DayResult>;
+  /** 답하지 않고 지나친 날을 다음 날 맞혀 본 것. 가장 최근 하나만 둔다. */
+  lateGuess: LateGuess | null;
 }
 
-export const EMPTY: NunchiState = { answers: [], results: {} };
+/** 지난 질문의 다수를 뒤늦게 맞혀 본 것. 집계에도 예측 기록에도 넣지 않는다. */
+export interface LateGuess {
+  day: string;
+  guess: Side;
+}
+
+export const EMPTY: NunchiState = { answers: [], results: {}, lateGuess: null };
 
 /** 이만큼의 답만 남긴다. */
 const KEEP = 14;
@@ -96,12 +104,18 @@ function parseAnswer(data: unknown): Answer | null {
   return { day, choice, guess, sent: sent === true, opened: opened === true };
 }
 
+function parseLateGuess(data: unknown): LateGuess | null {
+  if (typeof data !== "object" || data === null) return null;
+  const { day, guess } = data as Record<string, unknown>;
+  return isDate(day) && isSide(guess) ? { day, guess } : null;
+}
+
 const byDay = (x: Answer, y: Answer) => (x.day < y.day ? -1 : 1);
 
 /** 저장값 읽기. 일부만 깨졌으면 그 부분만 버린다. */
 export function parseState(data: unknown): NunchiState | null {
   if (typeof data !== "object" || data === null || Array.isArray(data)) return null;
-  const { answers, results } = data as Record<string, unknown>;
+  const { answers, results, lateGuess } = data as Record<string, unknown>;
   const byDate = new Map(
     (Array.isArray(answers) ? answers : []).flatMap((item) => {
       const answer = parseAnswer(item);
@@ -116,6 +130,7 @@ export function parseState(data: unknown): NunchiState | null {
         return isDate(day) && result ? [[day, result]] : [];
       }),
     ),
+    lateGuess: parseLateGuess(lateGuess),
   };
 }
 
@@ -154,6 +169,31 @@ export function missingDays(state: NunchiState, today: string): string[] {
   const days = new Set(state.answers.map((answer) => answer.day).filter((day) => day < today));
   if (yesterday >= FIRST_DAY) days.add(yesterday);
   return [...days].filter((day) => !state.results[day]).sort();
+}
+
+/** 어제 질문을 지나친 사람이 맞혀 볼 수 있는 어제 결과. guess가 null이면 아직 맞혀 보지 않았다. */
+export interface CatchUp {
+  day: string;
+  result: OpenResult;
+  majority: Side;
+  guess: Side | null;
+}
+
+/** 어제 답한 사람, 사람이 적어 접은 날, 동률, 결과를 못 받은 날, 첫 질문 전날에는 없다. */
+export function catchUpOf(state: NunchiState, today: string): CatchUp | null {
+  const day = addDays(today, -1);
+  const result = state.results[day];
+  if (day < FIRST_DAY || answerOn(state, day) || !result?.enough) return null;
+  const majority = majorityOf(result);
+  if (!majority) return null;
+  return { day, result, majority, guess: state.lateGuess?.day === day ? state.lateGuess.guess : null };
+}
+
+/** 오늘 질문에 답한 뒤에 한 번만 맞혀 본다. 맞혀 볼 것이 없으면 그대로 둔다. */
+export function addLateGuess(state: NunchiState, today: string, guess: Side): NunchiState {
+  const catchUp = catchUpOf(state, today);
+  if (!catchUp || catchUp.guess || !answerOn(state, today)) return state;
+  return { ...state, lateGuess: { day: catchUp.day, guess } };
 }
 
 export interface HistoryItem {

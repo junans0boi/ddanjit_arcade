@@ -20,8 +20,18 @@ const SIDES: Side[] = ["a", "b"];
 /** 단계가 바뀐 직후의 누름은 앞 단계를 두 번 누른 것으로 본다. */
 const DOUBLE_TAP_MS = 350;
 
-/** 오늘 질문: 고르기 → 다수 예측 → 기다리기. 날짜가 바뀌면 key로 새로 시작한다. roomy는 위에 어제 결과가 없을 때 */
-export function Today({ day, answer, roomy }: { day: string; answer: Answer | null; roomy: boolean }) {
+/** 오늘 질문: 고르기 → 다수 예측 → 기다리기. 날짜가 바뀌면 key로 새로 시작한다. roomy는 위에 어제 결과가 없을 때, afterDone은 답한 뒤에 끼워 넣는 것 */
+export function Today({
+  day,
+  answer,
+  roomy,
+  afterDone,
+}: {
+  day: string;
+  answer: Answer | null;
+  roomy: boolean;
+  afterDone?: React.ReactNode;
+}) {
   const question = questionOf(day);
   const [choice, setChoice] = useState<Side | null>(null);
   const [dayOver, setDayOver] = useState(false);
@@ -76,6 +86,7 @@ export function Today({ day, answer, roomy }: { day: string; answer: Answer | nu
           <Pick label="다수 예측" text={question[answer.guess]} side={answer.guess} people={3} />
         </dl>
         <SendNotice answer={answer} status={status} onRetry={() => void send(answer)} />
+        {afterDone}
         <div>
           <p className="mb-2.5 text-center">옆 사람은 뭘 고를까요?</p>
           <ShareActions slug="nunchi" text={shareText(question)} url="/nunchi" />
