@@ -1,4 +1,5 @@
 /** 이름 명단. 이 브라우저에만 남고 서버로 보내지 않는다. */
+import { parseTicket, type PickMode, type Ticket } from "./ticket.ts";
 
 export const MIN_RUNNERS = 2;
 export const MAX_RUNNERS = 30;
@@ -10,7 +11,7 @@ export const TAG_MAX = 3;
 const RECENT_MAX = 3;
 
 /** last: 꼴찌를 뽑는다, first: 1등을 뽑는다 */
-export type PickMode = "last" | "first";
+export type { PickMode } from "./ticket.ts";
 
 export interface Roster {
   names: string[];
@@ -95,10 +96,17 @@ export interface Setup {
   mode: PickMode;
   /** 최근에 달린 명단, 새것부터 */
   recents: string[][];
+  /** 마지막으로 달린 경주. 이 기기에서 다시 볼 수 있다. */
+  last: LastRace | null;
+}
+
+export interface LastRace {
+  names: string[];
+  ticket: Ticket;
 }
 
 export const SETUP_KEY = "ddanjit:race";
-export const EMPTY_SETUP: Setup = { text: "", mode: "last", recents: [] };
+export const EMPTY_SETUP: Setup = { text: "", mode: "last", recents: [], last: null };
 
 const isRoster = (value: unknown): value is string[] =>
   Array.isArray(value) &&
@@ -108,12 +116,21 @@ const isRoster = (value: unknown): value is string[] =>
 
 export function parseSetup(data: unknown): Setup | null {
   if (typeof data !== "object" || data === null) return null;
-  const { text, mode, recents } = data as Record<string, unknown>;
+  const { text, mode, recents, last } = data as Record<string, unknown>;
   return {
     text: typeof text === "string" ? text : "",
     mode: mode === "first" ? "first" : "last",
     recents: Array.isArray(recents) ? recents.filter(isRoster).slice(0, RECENT_MAX) : [],
+    last: parseLastRace(last),
   };
+}
+
+function parseLastRace(data: unknown): LastRace | null {
+  if (typeof data !== "object" || data === null) return null;
+  const { names, ticket } = data as Record<string, unknown>;
+  if (!isRoster(names)) return null;
+  const parsed = parseTicket(ticket, names.length);
+  return parsed && { names, ticket: parsed };
 }
 
 export function rememberRoster(recents: string[][], names: string[]): string[][] {

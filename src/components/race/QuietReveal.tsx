@@ -5,9 +5,10 @@ import { usePaused } from "@/lib/pause";
 import { CROWD_FROM } from "@/lib/race/roster";
 import { Portrait } from "./Portrait";
 import type { Race } from "./race";
+import { ReplayNote } from "./ReplayNote";
 
 /** 움직임 줄이기 설정일 때. 달리는 대신 순위를 하나씩 읽어 준다. 뽑히는 자리는 마지막에 나온다. */
-export function QuietReveal({ race, onEnd }: { race: Race; onEnd: () => void }) {
+export function QuietReveal({ race, replay, onEnd }: { race: Race; replay: string | null; onEnd: () => void }) {
   const crowd = race.names.length >= CROWD_FROM;
   const { names, plan } = race;
   const paused = usePaused();
@@ -37,8 +38,9 @@ export function QuietReveal({ race, onEnd }: { race: Race; onEnd: () => void }) 
           </li>
         ))}
       </ol>
-      <div className="sticky bottom-0 bg-bg py-3">
-        <button type="button" className="btn-secondary" onClick={onEnd}>
+      <div className="sticky bottom-0 flex items-stretch gap-2.5 bg-bg py-3">
+        {replay && <ReplayNote when={replay} />}
+        <button type="button" className={`btn-secondary ${replay ? "!w-auto shrink-0" : ""}`} onClick={onEnd}>
           건너뛰기
         </button>
       </div>

@@ -82,7 +82,18 @@ test("망가진 저장값은 버린다", () => {
     text: "a\nb",
     mode: "first",
     recents: [],
+    last: null,
   });
+});
+
+test("마지막 경주는 명단과 표가 맞을 때만 되살린다", () => {
+  const last = { names: ["a", "b", "c"], ticket: { mode: "last", order: [2, 0, 1], seed: 9, at: 1 } };
+  assert.deepEqual(parseSetup({ last })?.last, last);
+  assert.equal(parseSetup({ last: { ...last, names: ["a", "b"] } })?.last, null);
+  assert.equal(parseSetup({ last: { names: last.names } })?.last, null);
+  assert.equal(parseSetup({ last: "x" })?.last, null);
+  // 예전에 저장한 값에는 마지막 경주가 없다.
+  assert.equal(parseSetup({ text: "a", mode: "last", recents: [] })?.last, null);
 });
 
 test("30명 명단도 최근 명단에 남는다", () => {

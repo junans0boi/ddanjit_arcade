@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "vitest";
 import { drawOrder, randomBelow } from "./draw.ts";
 import { MAX_RUNNERS } from "./roster.ts";
+import { drawTicket } from "./ticket.ts";
 
 const DRAWS = 120_000;
 
@@ -35,6 +36,19 @@ test("30명에서 모든 등수가 모두에게 같은 확률로 돌아간다", 
   }
   // 자유도 29×29=841인 카이제곱. 평균 841, 표준편차 41이라 1050을 넘으면 치우친 것이다.
   assert.ok(chi < 1050, `chi ${chi}`);
+});
+
+test("경주표로 뽑아도 뽑힐 확률은 같다", () => {
+  const count = MAX_RUNNERS;
+  const draws = 60_000;
+  for (const mode of ["last", "first"] as const) {
+    const picked = new Array<number>(count).fill(0);
+    for (let i = 0; i < draws; i++) {
+      const { order } = drawTicket(count, mode, 0);
+      picked[mode === "last" ? order[count - 1] : order[0]]++;
+    }
+    for (const seen of picked) assert.ok(Math.abs(seen / draws - 1 / count) < 0.01, `${mode}: ${seen}`);
+  }
 });
 
 test("순위에는 모두가 한 번씩 들어간다", () => {
