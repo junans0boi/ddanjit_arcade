@@ -15,8 +15,11 @@ export interface Look {
   gear: Gear;
 }
 
-/** 열두 명이 색, 소지품, 머리색으로 모두 다르다. */
-export const LOOKS: readonly Look[] = [
+const GEARS: readonly Gear[] = ["tie", "headphones", "cap", "glasses", "backpack", "scarf", "beanie", "bag", "band"];
+const HAIRS = ["#3a2a22", "#2b2320", "#5a3825", "#7a4a2a", "#c98f4e", "#8a8f9f"] as const;
+
+/** 처음 열두 명은 옷 색만으로도 서로 다르다. */
+const FIRST_LOOKS: readonly Look[] = [
   { suit: "#3b7cff", text: "#ffffff", accent: "#ffd23f", hair: "#3a2a22", gear: "tie" },
   { suit: "#ffd23f", text: INK, accent: "#e23c4d", hair: "#2b2320", gear: "headphones" },
   { suit: "#e23c4d", text: "#ffffff", accent: "#ffffff", hair: "#5a3825", gear: "cap" },
@@ -30,6 +33,21 @@ export const LOOKS: readonly Look[] = [
   { suit: "#b9e34b", text: INK, accent: "#8a4bd6", hair: "#3a2a22", gear: "cap" },
   { suit: "#8a5a44", text: "#ffffff", accent: "#6fd6f5", hair: "#c98f4e", gear: "headphones" },
 ];
+
+/**
+ * 서른 명. 열세 번째부터는 옷 색이 한 바퀴 돌아 다시 나오므로 소지품과 머리색을 바꿔 구분한다.
+ * 같은 옷 색끼리는 소지품이 셋씩 건너뛰어 겹치지 않는다. 그래도 누구인지는 이름표가 알려 준다.
+ */
+export const LOOKS: readonly Look[] = Array.from({ length: 30 }, (_, i) => {
+  const base = FIRST_LOOKS[i % FIRST_LOOKS.length];
+  const round = Math.floor(i / FIRST_LOOKS.length);
+  if (round === 0) return base;
+  return {
+    ...base,
+    gear: GEARS[(GEARS.indexOf(base.gear) + round * 3) % GEARS.length],
+    hair: HAIRS[(HAIRS.indexOf(base.hair as (typeof HAIRS)[number]) + round * 2 + 1) % HAIRS.length],
+  };
+});
 
 export const BOSS_LOOK: Look = { suit: "#4a4f63", text: "#ffffff", accent: "#ff4d5e", hair: "#a9adb8", gear: "tie" };
 
