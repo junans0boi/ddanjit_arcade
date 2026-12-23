@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "vitest";
 import { EMPTY as NO_ATTENDANCE } from "../attendance/attendance.ts";
 import { puzzleFor } from "../kaltoe/daily.ts";
-import { type DayRecord, EMPTY_STORE, parseStore, withDay } from "../kaltoe/record.ts";
+import { type DayRecord, EMPTY_DAY, EMPTY_STORE, parseStore, withDay } from "../kaltoe/record.ts";
 import { gradeOf } from "../kaltoe/result.ts";
 import { addAnswer, addResults, EMPTY as NO_NUNCHI, historyOf, parseState, updateAnswer } from "../nunchi/nunchi.ts";
 import { addDays } from "../time.ts";
@@ -22,7 +22,7 @@ import {
 
 /** 최단이 10걸음인 판으로 친다. */
 const gradeFor = (_date: string, steps: number): Grade => gradeOf(steps, 10);
-const out = (steps: number): DayRecord => ({ moves: "", caught: 0, started: true, best: { steps, caught: 0 } });
+const out = (steps: number): DayRecord => ({ ...EMPTY_DAY, started: true, best: { steps, caught: 0 } });
 const countOf = (ledger: Ledger, grade: Grade) =>
   summarize(ledger, NO_ATTENDANCE, "2027-03-01").kaltoe?.grades.find((item) => item.grade === grade)?.count;
 
