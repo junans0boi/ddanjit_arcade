@@ -3,7 +3,7 @@ import { Jua } from "next/font/google";
 import { BossKey } from "@/components/boss/BossKey";
 import { PageViewTracker } from "@/components/PageViewTracker";
 import { SiteFooter } from "@/components/SiteFooter";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { OPEN_GRAPH, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 /** 제목·숫자용 글꼴 하나만 빌드 때 받아 우리 서버에서 낸다. 방문자 브라우저는 구글에 요청하지 않는다. 본문은 기기 글꼴. */
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
-  openGraph: { siteName: SITE_NAME, locale: "ko_KR", type: "website" },
+  openGraph: OPEN_GRAPH,
 };
 
 export const viewport: Viewport = { themeColor: "#2a3b8c", colorScheme: "light" };

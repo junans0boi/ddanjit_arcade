@@ -15,3 +15,6 @@ export const OPERATOR = {
   homepage: "steady2vivid.kro.kr",
   email: "steady2vivid@gmail.com",
 } as const;
+
+/** 페이지가 openGraph를 따로 적으면 레이아웃의 값이 통째로 바뀐다. 공통 값을 함께 펼쳐 쓴다. */
+export const OPEN_GRAPH = { siteName: SITE_NAME, locale: "ko_KR", type: "website" } as const;
