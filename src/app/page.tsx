@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { BossSettings } from "@/components/boss/BossSettings";
 import { GameRow } from "@/components/home/GameRow";
 import { Hero } from "@/components/home/Hero";
+import { Records } from "@/components/home/Records";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -24,6 +25,7 @@ export default function Home() {
           <GameRow slug="typing" />
           <GameRow slug="salary" />
         </section>
+        <Records className="lg:col-span-2" />
         <div className="border-t border-line pt-6 lg:col-span-2">
           <BossSettings />
         </div>

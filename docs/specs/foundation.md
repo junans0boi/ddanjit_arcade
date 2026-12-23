@@ -12,6 +12,14 @@ DB, 요청 제한, IP 해시, HTTP 도우미는 남긴다.
   - `finishGame(slug, { best?, lowerIsBetter? })` → `{ stampedNow: boolean, best?: number, isNewBest: boolean }`. 측정 `complete`도 보낸다. 화면을 덮지 않는다.
   - `useAttendance()` → `{ today, dates, monthCount } | null`
   - `<StampLine />`: 결과 화면 안에 놓는 한 줄(작은 창문의 불이 꺼지는 연출 + "이번 달 N일 칼퇴")
+- **내 기록** `lib/records/`(순수) + `components/records/` + `components/home/Records.tsx`: 저장 키 `ddanjit:records`. 홈 아래쪽의 접힌 칸에
+  이번 달·전체 출근 날 수, 칼퇴(나간 판 수와 등급별 횟수. "칼퇴" 등급이 최단 걸음으로 나간 판), 눈치(결과가 나온 날 중 맞힌 횟수),
+  타자(최고 타수와 그 판의 직급)를 보여 준다. 기록이 하나도 없으면 칸을 그리지 않는다. 연속 일수와 재촉 문구는 넣지 않는다(D26).
+  - 칼퇴는 30판, 눈치는 14일만 저장하므로 날짜별 결과를 장부에 옮겨 적어 누적한다. 두 게임의 저장값과 코드는 고치지 않고 읽기만 한다.
+    옮겨 적는 때는 홈을 열 때와 `finishGame("kaltoe" | "nunchi")`. 날짜가 열쇠라 같은 날을 두 번 세지 않는다.
+  - 장부가 생기기 전의 기록은 그때 저장값에 남아 있던 만큼(칼퇴 30판, 눈치 14일)만 들어온다.
+  - 타자는 출근부의 최고 타수에 정확도가 없어, 새 최고 기록을 낼 때 `rememberTyping`으로 타수와 정확도를 적는다. 그 전의 최고 기록은 타수만 보인다.
+  - 옮겨 적는 코드(`components/records/sync.ts`)는 칼퇴 판 풀이가 딸려 와서 필요할 때 따로 불러온다.
 - **멈춤** `lib/pause.ts`: 보스 화면이 뜨면 멈춤, 닫히면 재개. `usePaused(): boolean`, `subscribePause(fn)`. `document.hidden`도 멈춤으로 본다.
 - **저장** `lib/storage.ts`: `useStored(key, parse, initial)`. 저장이 막힌 브라우저에서도 이번 방문 동안 동작한다. 서버 렌더와 어긋나지 않는다.
 - **사무실 그림** `components/office/`: `Person`(role: me|boss|staff, 방향, 색), `Desk`, `Plant`, `Bag`, `ExitDoor`, `Building`. 모두 SVG.
@@ -29,3 +37,5 @@ DB, 요청 제한, IP 해시, HTTP 도우미는 남긴다.
 - [ ] 375×812와 1280×800에서 홈이 가로로 넘치지 않는다
 - [ ] 도장을 받으면 홈 건물의 오늘 창이 꺼진다
 - [ ] `/api/track`이 없는 게임 이름을 받아 집계를 늘리지 않는다
+- [ ] 칼퇴 저장값에서 오래된 날이 지워져도 내 기록의 횟수가 줄지 않는다. 이전 버전의 저장값을 읽어도 깨지지 않는다
+- [ ] 내 기록을 펼쳐도 375px·320px에서 가로로 넘치지 않고, 접힌 채로는 홈 첫 화면을 밀어내지 않는다

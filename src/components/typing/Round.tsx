@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { finishGame } from "@/components/attendance/attendance";
+import { rememberTyping } from "@/components/records/records";
 import { Person } from "@/components/office";
 import { SENTENCES } from "@/content/typing/sentences";
 import { track } from "@/lib/analytics/track";
@@ -119,6 +120,7 @@ export function Round({ challenge, onFinish }: { challenge: number | null; onFin
       const score = scoreAttempts(done);
       const previous = readStored(ATTENDANCE_KEY, parseAttendance, EMPTY).best.typing;
       const { isNewBest } = finishGame("typing", judge(score) === "ok" ? { best: score.cpm } : undefined);
+      if (isNewBest) rememberTyping(score);
       onFinish({ score, previous, isNewBest });
       return;
     }
