@@ -22,11 +22,16 @@ const WEEK = [
  */
 export function Settings({
   initial,
+  hidden,
+  onToggleHidden,
   onSave,
   onCancel,
   onErase,
 }: {
   initial: SalaryInput | null;
+  /** 금액을 가리는 중이면 월급 칸의 숫자도 점으로 보인다. */
+  hidden: boolean;
+  onToggleHidden: () => void;
   onSave: (input: SalaryInput) => void;
   onCancel: () => void;
   onErase: () => void;
@@ -65,7 +70,7 @@ export function Settings({
         월급
         <span className="flex items-center gap-2">
           <input
-            className="field min-h-14 min-w-0 flex-1 text-right font-display text-3xl font-normal"
+            className={`field min-h-14 min-w-0 flex-1 text-right font-display text-3xl font-normal ${hidden ? "[-webkit-text-security:disc]" : ""}`}
             inputMode="decimal"
             autoComplete="off"
             placeholder="300"
@@ -79,6 +84,11 @@ export function Settings({
           <span className="shrink-0 font-display text-2xl font-normal">만 원</span>
         </span>
         <span className="text-sm font-normal text-muted">통장에 들어오는 금액을 넣으면 가장 실감 나요.</span>
+      </label>
+      <label className="-my-2 flex min-h-11 cursor-pointer items-center gap-2.5">
+        <input type="checkbox" className="size-5 shrink-0 accent-ink" checked={hidden} onChange={onToggleHidden} />
+        금액 가리기
+        <span className="text-sm text-muted">옆자리에서 숫자가 안 보여요</span>
       </label>
       <div className="grid gap-3 min-[360px]:grid-cols-2">
         <label className="flex min-w-0 flex-col gap-1 font-bold">

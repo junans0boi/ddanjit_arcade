@@ -6,6 +6,7 @@ import {
   formatDuration,
   formatWon,
   localDate,
+  parseHidden,
   parseSaved,
   parseTime,
   type SalaryInput,
@@ -113,4 +114,9 @@ test("저장값 읽기와 표기", () => {
   assert.equal(formatDuration(3 * 3600 + 12 * 60 + 4.2), "3시간 12분 05초");
   assert.equal(formatDuration(59.5), "1분 00초");
   assert.equal(formatDuration(8), "8초");
+});
+
+test("금액 가리기 저장값은 참·거짓만 받는다", () => {
+  assert.deepEqual([parseHidden(true), parseHidden(false)], [true, false]);
+  for (const data of [null, "true", 1, {}]) assert.equal(parseHidden(data), null);
 });

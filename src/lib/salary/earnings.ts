@@ -110,6 +110,13 @@ export function earningsAt(input: SalaryInput, now: Date, override?: DayOverride
 
 export const formatWon = (value: number) => `${Math.floor(value).toLocaleString("ko-KR")}원`;
 
+/** 금액을 가렸을 때 숫자 자리에 놓는 표시. 자릿수가 드러나지 않게 길이를 늘 같게 한다. */
+export const MASK = "●●●●●";
+export const MASKED_WON = `${MASK}원`;
+
+/** 금액 가리기 저장값 읽기 */
+export const parseHidden = (data: unknown): boolean | null => (typeof data === "boolean" ? data : null);
+
 /** 남은 시간은 올림한다. 0초로 보이는데 아직 근무 중인 일이 없다. */
 export function formatDuration(value: number): string {
   const total = Math.ceil(value);

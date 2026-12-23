@@ -1,6 +1,6 @@
 import type { CardSpec } from "../card/layout.ts";
 import { daysBetween } from "../time.ts";
-import { type Earnings, formatWon } from "./earnings.ts";
+import { type Earnings, formatWon, MASKED_WON } from "./earnings.ts";
 
 /** 퇴근 뒤에 보여 주는 마무리 한마디 */
 export const FAREWELLS: readonly string[] = [
@@ -52,3 +52,7 @@ export function shareOf(earnings: Earnings, withAmount: boolean): { text: string
     },
   };
 }
+
+/** 금액을 가린 화면에 보여 줄 공유 글. 보내는 글은 그대로 두고 화면에서만 가린다. */
+export const maskShareText = (text: string, earnings: Earnings): string =>
+  text.replaceAll(formatWon(earnings.earned), MASKED_WON);

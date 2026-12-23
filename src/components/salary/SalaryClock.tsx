@@ -12,6 +12,9 @@ import {
   formatDuration,
   formatWon,
   localDate,
+  MASK,
+  MASKED_WON,
+  parseHidden,
   parseSaved,
   type SalaryInput,
 } from "@/lib/salary/earnings";
@@ -27,6 +30,7 @@ import { SharePanel } from "./SharePanel";
 const INPUT_KEY = "ddanjit:salary";
 const ITEM_KEY = "ddanjit:salary-item";
 const TODAY_KEY = "ddanjit:salary-today";
+const HIDE_KEY = "ddanjit:salary-hide";
 
 function parseOverride(data: unknown): DayOverride | null {
   if (typeof data !== "object" || data === null) return null;
@@ -57,6 +61,7 @@ function Clock({ input, onEdit }: { input: SalaryInput; onEdit: () => void }) {
   const now = useNow(paused);
   const [override, setOverride] = useStored<DayOverride | null>(TODAY_KEY, parseOverride, null);
   const [choice, setChoice] = useStored(ITEM_KEY, parseChoice, DEFAULT_CHOICE);
+  const [hidden, setHidden] = useStored(HIDE_KEY, parseHidden, false);
   const [shared, setShared] = useState<Earnings | null>(null);
 
   const today = localDate(now);
@@ -72,11 +77,11 @@ function Clock({ input, onEdit }: { input: SalaryInput; onEdit: () => void }) {
       <dl className="[&>div]:flex [&>div]:min-h-11 [&>div]:items-center [&>div]:justify-between [&>div]:border-b [&>div]:border-line">
         <div>
           <dt className="text-muted">하루 몫</dt>
-          <dd>{formatWon(daily)}</dd>
+          <dd>{hidden ? MASKED_WON : formatWon(daily)}</dd>
         </div>
         <div>
           <dt className="text-muted">1초에</dt>
-          <dd>{perSecond.toFixed(2)}원</dd>
+          <dd>{hidden ? MASK : perSecond.toFixed(2)}원</dd>
         </div>
         <div>
           <dt className="text-muted">근무 시간</dt>
@@ -110,11 +115,20 @@ function Clock({ input, onEdit }: { input: SalaryInput; onEdit: () => void }) {
       <OfficeDay now={now} phase={phase} progress={progress} moving={working && !paused} />
 
       <div className="flex flex-col items-center gap-2 text-center">
-        <p className="text-muted">{LABEL[phase]}</p>
-        <RollingWon value={earned} live={working} />
+        <p className="flex items-center gap-2 text-muted">
+          {LABEL[phase]}
+          <button
+            type="button"
+            onClick={() => setHidden(!hidden)}
+            className="-my-2.5 min-h-11 cursor-pointer text-sm underline underline-offset-4"
+          >
+            {hidden ? "금액 보기" : "금액 가리기"}
+          </button>
+        </p>
+        <RollingWon value={earned} live={working} hidden={hidden} />
       </div>
 
-      {(working || phase === "done") && <Items earned={earned} choice={choice} onChange={setChoice} />}
+      {(working || phase === "done") && <Items earned={earned} choice={choice} hidden={hidden} onChange={setChoice} />}
 
       <div className="border-t border-line pt-3 text-center">
         {working || phase === "before" ? (
@@ -133,7 +147,7 @@ function Clock({ input, onEdit }: { input: SalaryInput; onEdit: () => void }) {
       </div>
 
       {shared ? (
-        <SharePanel earnings={shared} onClose={() => setShared(null)} />
+        <SharePanel earnings={shared} hidden={hidden} onClose={() => setShared(null)} />
       ) : (
         <button
           type="button"
@@ -152,6 +166,7 @@ function Clock({ input, onEdit }: { input: SalaryInput; onEdit: () => void }) {
 
 export function SalaryClock() {
   const [input, setInput, ready] = useStored<SalaryInput | null>(INPUT_KEY, parseSaved, null);
+  const [hidden, setHidden] = useStored(HIDE_KEY, parseHidden, false);
   const [editing, setEditing] = useState(false);
 
   if (ready && input && !editing) return <Clock input={input} onEdit={() => setEditing(true)} />;
@@ -161,6 +176,8 @@ export function SalaryClock() {
       {ready && (
         <Settings
           initial={input}
+          hidden={hidden}
+          onToggleHidden={() => setHidden(!hidden)}
           onSave={(next) => {
             // 값을 고칠 때는 다시 세지 않는다.
             if (!input) track("start", "salary");
@@ -169,7 +186,7 @@ export function SalaryClock() {
           }}
           onCancel={() => setEditing(false)}
           onErase={() => {
-            [INPUT_KEY, ITEM_KEY, TODAY_KEY].forEach(removeStored);
+            [INPUT_KEY, ITEM_KEY, TODAY_KEY, HIDE_KEY].forEach(removeStored);
             setEditing(false);
           }}
         />
