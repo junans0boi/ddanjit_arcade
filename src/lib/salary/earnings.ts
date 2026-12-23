@@ -1,4 +1,4 @@
-/** 월급 시계 계산(D15). 입력값은 어디로도 보내지 않는 순수 함수만 둔다. */
+/** 월급 시계 계산. 입력값은 어디로도 보내지 않는 순수 함수만 둔다. */
 
 export interface SalaryInput {
   /** 월급(원) */
@@ -11,6 +11,8 @@ export interface SalaryInput {
   workDays: number;
   /** 쉬는 요일. 일요일 0 … 토요일 6. 야간 근무는 출근하는 날로 따진다. */
   offDays: number[];
+  /** 점심 시작 시각 "HH:MM". 그때부터 1시간은 금액이 오르지 않는다. 빼지 않으면 null */
+  lunch: string | null;
 }
 
 /** 공휴일, 연차, 주말 출근처럼 하루만 다르게 볼 때 */
@@ -36,11 +38,31 @@ export interface Earnings {
   secondsLeft: number;
   /** 어제 출근한 근무를 보고 있다. */
   fromYesterday: boolean;
+  /** 근무 중인데 점심시간이라 금액이 멈춰 있다. */
+  onBreak: boolean;
+  /** 점심이 끝날 때까지 남은 초. 점심시간이 아니면 0 */
+  breakLeft: number;
 }
 
 export const MAX_MONTHLY = 10_000_000_000;
 export const DEFAULT_OFF_DAYS: readonly number[] = [0, 6];
+export const DEFAULT_LUNCH = "12:00";
 const DAY = 24 * 60 * 60;
+const LUNCH = 60 * 60;
+
+/**
+ * 근무 안에 든 점심 구간. 출근부터 잰 초로 [시작, 끝)이고, 근무 밖으로 나간 부분은 잘라 낸다.
+ * 근무와 겹치지 않으면 빈 목록이다. 점심이 출근 전에 시작해 근무 첫머리에 걸치는 경우까지 본다.
+ */
+function breaksIn(start: number, length: number, lunch: number | null): [from: number, to: number][] {
+  if (lunch === null) return [];
+  const offset = (lunch - start + DAY) % DAY;
+  return [offset - DAY, offset]
+    .map((from): [number, number] => [Math.max(from, 0), Math.min(from + LUNCH, length)])
+    .filter(([from, to]) => to > from);
+}
+
+const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
 
 /** "09:30" → 자정부터의 초. 형식이 틀리면 null */
 export function parseTime(value: string): number | null {
@@ -49,11 +71,18 @@ export function parseTime(value: string): number | null {
 }
 
 /** 입력이 잘못되면 사용자에게 보여 줄 문장, 맞으면 null */
-export function validate({ monthly, start, end, workDays, offDays }: SalaryInput): string | null {
+export function validate({ monthly, start, end, workDays, offDays, lunch }: SalaryInput): string | null {
   if (!Number.isFinite(monthly) || monthly <= 0) return "월급을 넣어 주세요.";
   if (monthly > MAX_MONTHLY) return "월급은 100억 원까지 넣을 수 있어요. 축하드려요.";
   if (parseTime(start) === null || parseTime(end) === null) return "출근과 퇴근 시각을 넣어 주세요.";
   if (start === end) return "출근과 퇴근 시각이 같아요.";
+  if (lunch !== null) {
+    const from = parseTime(start)!;
+    const length = (parseTime(end)! - from + DAY) % DAY;
+    const at = parseTime(lunch);
+    if (at === null) return "점심 시작 시각을 넣어 주세요.";
+    if (sum(breaksIn(from, length, at).map(([a, b]) => b - a)) >= length) return "점심을 빼면 근무 시간이 남지 않아요.";
+  }
   if (!Number.isInteger(workDays) || workDays < 1 || workDays > 31) return "한 달 근무일은 1~31 사이로 넣어 주세요.";
   if (offDays.length > 6) return "일주일 내내 쉬는 날이에요. 부럽지만 일하는 날이 하루는 있어야 해요.";
   return null;
@@ -75,6 +104,7 @@ const secondsOfDay = (date: Date): number =>
 /**
  * 근무는 출근하는 날에 속한다. 야간 근무는 자정이 지나도 이어지고, 아침에 퇴근하면 다음 출근(쉬는 날이면 자정)까지
  * 그 근무의 총액을 보여 준다.
+ * 점심을 빼도 하루 몫은 같다. 점심 1시간 동안 멈추는 만큼 나머지 시간에 조금 더 빨리 오른다.
  */
 export function earningsAt(input: SalaryInput, now: Date, override?: DayOverride | null): Earnings {
   const start = parseTime(input.start)!;
@@ -89,15 +119,26 @@ export function earningsAt(input: SalaryInput, now: Date, override?: DayOverride
   const today = worksOn(now);
   const yesterday = worksOn(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
 
-  const at = (phase: Phase, worked: number, secondsLeft: number, fromYesterday = false): Earnings => ({
-    phase,
-    progress: worked / length,
-    earned: daily * (worked / length),
-    daily,
-    perSecond: daily / length,
-    secondsLeft,
-    fromYesterday,
-  });
+  const breaks = breaksIn(start, length, input.lunch === null ? null : parseTime(input.lunch));
+  const paid = length - sum(breaks.map(([from, to]) => to - from));
+
+  /** worked는 출근부터 흐른 초. 진행 정도와 번 돈은 점심을 뺀 시간으로 센다. */
+  const at = (phase: Phase, worked: number, secondsLeft: number, fromYesterday = false): Earnings => {
+    const rested = sum(breaks.map(([from, to]) => Math.min(Math.max(worked - from, 0), to - from)));
+    const current = phase === "working" ? breaks.find(([from, to]) => worked >= from && worked < to) : undefined;
+    const progress = (worked - rested) / paid;
+    return {
+      phase,
+      progress,
+      earned: daily * progress,
+      daily,
+      perSecond: daily / paid,
+      secondsLeft,
+      fromYesterday,
+      onBreak: current !== undefined,
+      breakLeft: current ? current[1] - worked : 0,
+    };
+  };
 
   if (overnight && yesterday && seconds < end) return at("working", seconds + DAY - start, end - seconds, true);
   if (today && seconds >= start) {
@@ -130,7 +171,7 @@ export function formatDuration(value: number): string {
 /** 저장값 읽기. 잘못된 값이면 null */
 export function parseSaved(data: unknown): SalaryInput | null {
   if (typeof data !== "object" || data === null) return null;
-  const { monthly, start, end, workDays, offDays } = data as Partial<SalaryInput>;
+  const { monthly, start, end, workDays, offDays, lunch } = data as Partial<SalaryInput>;
   const input = {
     monthly: Number(monthly),
     start: String(start),
@@ -139,6 +180,8 @@ export function parseSaved(data: unknown): SalaryInput | null {
     offDays: Array.isArray(offDays)
       ? [...new Set(offDays.filter((day) => Number.isInteger(day) && day >= 0 && day <= 6))].sort()
       : [...DEFAULT_OFF_DAYS],
+    // 점심 빼기가 생기기 전에 저장한 값에는 없다. 그때는 전처럼 빼지 않는다.
+    lunch: typeof lunch === "string" && parseTime(lunch) !== null ? lunch : null,
   };
   return validate(input) === null ? input : null;
 }

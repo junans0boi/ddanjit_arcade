@@ -66,8 +66,10 @@ function Clock({ input, onEdit }: { input: SalaryInput; onEdit: () => void }) {
 
   const today = localDate(now);
   const earnings = earningsAt(input, now, override);
-  const { phase, earned, daily, perSecond, progress, secondsLeft, fromYesterday } = earnings;
+  const { phase, earned, daily, perSecond, progress, secondsLeft, fromYesterday, onBreak, breakLeft } = earnings;
   const working = phase === "working";
+  /** 금액이 오르는 중 */
+  const earning = working && !onBreak;
 
   const aside = (
     <section aria-labelledby="salary-detail" className="flex flex-col gap-3">
@@ -89,6 +91,10 @@ function Clock({ input, onEdit }: { input: SalaryInput; onEdit: () => void }) {
             {input.start}~{input.end}
           </dd>
         </div>
+        <div>
+          <dt className="text-muted">점심</dt>
+          <dd>{input.lunch ? `${input.lunch}부터 1시간 빼요` : "빼지 않아요"}</dd>
+        </div>
       </dl>
       <div className="grid grid-cols-2 gap-2.5">
         {!fromYesterday && phase !== "done" && (
@@ -105,18 +111,19 @@ function Clock({ input, onEdit }: { input: SalaryInput; onEdit: () => void }) {
         </button>
       </div>
       <p className="text-sm text-muted">
-        재미로 보는 참고용 계산이에요. 세금, 4대 보험, 수당, 점심시간은 따로 셈하지 않아요.
+        재미로 보는 참고용 계산이에요. 세금, 4대 보험, 수당은 따로 셈하지 않아요.
+        {!input.lunch && " 점심시간은 “입력값 바꾸기”에서 뺄 수 있어요."}
       </p>
     </section>
   );
 
   return (
     <GameShell title="월급 시계" rulesHref="/salary/rules" tone="day" aside={aside}>
-      <OfficeDay now={now} phase={phase} progress={progress} moving={working && !paused} />
+      <OfficeDay now={now} phase={phase} progress={progress} moving={earning && !paused} />
 
       <div className="flex flex-col items-center gap-2 text-center">
         <p className="flex items-center gap-2 text-muted">
-          {LABEL[phase]}
+          {onBreak ? "점심시간" : LABEL[phase]}
           <button
             type="button"
             onClick={() => setHidden(!hidden)}
@@ -125,7 +132,8 @@ function Clock({ input, onEdit }: { input: SalaryInput; onEdit: () => void }) {
             {hidden ? "금액 보기" : "금액 가리기"}
           </button>
         </p>
-        <RollingWon value={earned} live={working} hidden={hidden} />
+        <RollingWon value={earned} live={earning} hidden={hidden} />
+        {onBreak && <p className="text-sm text-muted">금액도 밥 먹으러 갔어요. {formatDuration(breakLeft)} 뒤에 다시 올라요.</p>}
       </div>
 
       {(working || phase === "done") && <Items earned={earned} choice={choice} hidden={hidden} onChange={setChoice} />}

@@ -3,7 +3,7 @@ import { test } from "vitest";
 import { earningsAt, parseTime, type SalaryInput } from "./earnings.ts";
 import { farewellOf, FAREWELLS, maskShareText, shareOf } from "./message.ts";
 
-const input: SalaryInput = { monthly: 3_210_000, start: "09:00", end: "18:00", workDays: 20, offDays: [0, 6] };
+const input: SalaryInput = { monthly: 3_210_000, start: "09:00", end: "18:00", workDays: 20, offDays: [0, 6], lunch: null };
 const shareAt = (day: number, time: string, withAmount: boolean) =>
   shareOf(earningsAt(input, new Date(2026, 11, day, 0, 0, parseTime(time)!)), withAmount);
 

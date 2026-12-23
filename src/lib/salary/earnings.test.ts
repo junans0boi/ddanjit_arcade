@@ -16,7 +16,14 @@ import {
 
 /** 2026-12-21은 월요일. 주말은 26일(토), 27일(일) */
 const at = (day: number, time: string) => new Date(2026, 11, day, 0, 0, parseTime(time)!);
-const day: SalaryInput = { monthly: 3_000_000, start: "09:00", end: "18:00", workDays: 20, offDays: [0, 6] };
+const day: SalaryInput = {
+  monthly: 3_000_000,
+  start: "09:00",
+  end: "18:00",
+  workDays: 20,
+  offDays: [0, 6],
+  lunch: null,
+};
 const night: SalaryInput = { ...day, start: "22:00", end: "06:00" };
 const phase = (input: SalaryInput, when: Date, override?: DayOverride) => earningsAt(input, when, override).phase;
 
@@ -94,6 +101,10 @@ test("잘못된 입력을 거른다", () => {
     { workDays: 32 },
     { workDays: 20.5 },
     { offDays: [0, 1, 2, 3, 4, 5, 6] },
+    { lunch: "" },
+    { lunch: "24:00" },
+    { start: "12:00", end: "13:00", lunch: "12:00" },
+    { start: "12:10", end: "12:50", lunch: "12:00" },
   ]) {
     assert.notEqual(validate({ ...day, ...patch }), null, JSON.stringify(patch));
   }
@@ -119,4 +130,93 @@ test("저장값 읽기와 표기", () => {
 test("금액 가리기 저장값은 참·거짓만 받는다", () => {
   assert.deepEqual([parseHidden(true), parseHidden(false)], [true, false]);
   for (const data of [null, "true", 1, {}]) assert.equal(parseHidden(data), null);
+});
+
+const lunchDay: SalaryInput = { ...day, lunch: "12:00" };
+const pick = (input: SalaryInput, when: Date) => {
+  const { earned, progress, onBreak, breakLeft, secondsLeft } = earningsAt(input, when);
+  return { earned, progress, onBreak, breakLeft, secondsLeft };
+};
+
+test("점심 1시간 동안 금액이 멈추고 하루 몫은 그대로다", () => {
+  // 9시간 중 8시간만 센다. 1초에 오르는 금액이 그만큼 커진다.
+  assert.equal(earningsAt(lunchDay, at(22, "10:00")).perSecond, 150_000 / (8 * 3600));
+  assert.deepEqual(pick(lunchDay, at(22, "11:00")), {
+    earned: 37_500,
+    progress: 0.25,
+    onBreak: false,
+    breakLeft: 0,
+    secondsLeft: 7 * 3600,
+  });
+  const before = earningsAt(lunchDay, at(22, "12:00"));
+  const during = earningsAt(lunchDay, at(22, "12:40"));
+  assert.deepEqual([before.onBreak, before.earned, before.breakLeft], [true, 56_250, 3600]);
+  assert.deepEqual([during.phase, during.onBreak, during.earned, during.breakLeft], ["working", true, 56_250, 20 * 60]);
+  // 퇴근까지 남은 시간은 점심과 상관없이 시계대로 간다.
+  assert.equal(during.secondsLeft, (5 * 60 + 20) * 60);
+  assert.deepEqual(pick(lunchDay, at(22, "13:00")), {
+    earned: 56_250,
+    progress: 0.375,
+    onBreak: false,
+    breakLeft: 0,
+    secondsLeft: 5 * 3600,
+  });
+  assert.equal(earningsAt(lunchDay, at(22, "14:00")).earned, 75_000);
+  const done = earningsAt(lunchDay, at(22, "18:00"));
+  assert.deepEqual([done.phase, done.earned, done.progress, done.onBreak], ["done", 150_000, 1, false]);
+});
+
+test("점심을 빼지 않으면 전과 똑같이 센다", () => {
+  const noon = earningsAt(day, at(22, "12:30"));
+  assert.deepEqual([noon.onBreak, noon.breakLeft, noon.perSecond], [false, 0, 150_000 / (9 * 3600)]);
+});
+
+test("야간 근무의 식사 시간은 자정 앞뒤 어디에 있어도 맞게 뺀다", () => {
+  // 22:00~06:00, 00:30부터 한 시간. 8시간 중 7시간을 센다.
+  const late: SalaryInput = { ...night, lunch: "00:30" };
+  assert.equal(earningsAt(late, at(22, "23:45")).earned, (150_000 * 1.75) / 7);
+  const midnight = earningsAt(late, at(23, "00:00"));
+  assert.deepEqual([midnight.fromYesterday, midnight.onBreak, midnight.earned], [true, false, (150_000 * 2) / 7]);
+  const meal = earningsAt(late, at(23, "01:00"));
+  assert.deepEqual([meal.onBreak, meal.breakLeft, meal.earned], [true, 30 * 60, (150_000 * 2.5) / 7]);
+  assert.equal(earningsAt(late, at(23, "01:30")).onBreak, false);
+  assert.equal(earningsAt(late, at(23, "02:30")).earned, (150_000 * 3.5) / 7);
+  assert.deepEqual([phase(late, at(23, "06:00")), earningsAt(late, at(23, "06:00")).earned], ["done", 150_000]);
+
+  // 식사 시간이 자정에 걸친다. 23:30~00:30
+  const across: SalaryInput = { ...night, lunch: "23:30" };
+  assert.deepEqual(pick(across, at(22, "23:59")).onBreak, true);
+  const after = earningsAt(across, at(23, "00:15"));
+  assert.deepEqual([after.fromYesterday, after.onBreak, after.breakLeft, after.earned], [true, true, 15 * 60, (150_000 * 1.5) / 7]);
+  assert.equal(earningsAt(across, at(23, "01:30")).earned, (150_000 * 2.5) / 7);
+
+  // 자정 전의 식사 시간. 자정 뒤에는 이미 뺀 만큼만 빠져 있다.
+  const early: SalaryInput = { ...night, lunch: "22:30" };
+  assert.equal(earningsAt(early, at(23, "02:00")).earned, (150_000 * 3) / 7);
+});
+
+test("근무 밖의 점심은 빼지 않고, 걸친 만큼만 뺀다", () => {
+  // 오후 근무자의 12시 점심은 근무 밖이다.
+  const afternoon: SalaryInput = { ...day, start: "14:00", end: "22:00", lunch: "12:00" };
+  assert.equal(earningsAt(afternoon, at(22, "18:00")).earned, 75_000);
+  assert.equal(earningsAt(afternoon, at(22, "12:30")).onBreak, false);
+  // 야간 근무자의 12시도 마찬가지다.
+  assert.equal(earningsAt({ ...night, lunch: "12:00" }, at(23, "02:00")).earned, 75_000);
+  // 12:30에 출근하면 13:00까지 30분만 점심이다. 5.5시간 중 5시간을 센다.
+  const half: SalaryInput = { ...day, start: "12:30", end: "18:00", lunch: "12:00" };
+  const open = earningsAt(half, at(22, "12:45"));
+  assert.deepEqual([open.onBreak, open.earned, open.breakLeft], [true, 0, 15 * 60]);
+  assert.equal(earningsAt(half, at(22, "15:30")).earned, 75_000);
+  // 퇴근 30분 전에 시작하는 점심도 30분만 뺀다.
+  const tail: SalaryInput = { ...day, lunch: "17:30" };
+  assert.equal(earningsAt(tail, at(22, "17:30")).earned, 150_000);
+  assert.equal(earningsAt(tail, at(22, "17:45")).onBreak, true);
+});
+
+test("점심 빼기가 없던 때의 저장값은 빼지 않는 것으로 읽는다", () => {
+  const { lunch: _lunch, ...old } = day;
+  assert.deepEqual(parseSaved(old), day);
+  assert.deepEqual(parseSaved({ ...old, lunch: "12:00" }), lunchDay);
+  assert.equal(parseSaved({ ...old, lunch: "noon" })?.lunch, null);
+  assert.equal(parseSaved({ ...old, lunch: 12 })?.lunch, null);
 });
