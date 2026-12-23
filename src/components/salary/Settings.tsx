@@ -97,8 +97,10 @@ export function Settings({
       </label>
       <label className="-my-2 flex min-h-11 cursor-pointer items-center gap-2.5">
         <input type="checkbox" className="size-5 shrink-0 accent-ink" checked={hidden} onChange={onToggleHidden} />
-        금액 가리기
-        <span className="text-sm text-muted">옆자리에서 숫자가 안 보여요</span>
+        <span className="flex flex-wrap items-baseline gap-x-2">
+          금액 가리기
+          <span className="text-sm text-muted">옆자리에서 숫자가 안 보여요</span>
+        </span>
       </label>
       <div className="grid gap-3 min-[360px]:grid-cols-2">
         <label className="flex min-w-0 flex-col gap-1 font-bold">
@@ -117,8 +119,10 @@ export function Settings({
           checked={lunchOn}
           onChange={(event) => setLunchOn(event.target.checked)}
         />
-        점심 1시간 빼기
-        <span className="text-sm text-muted">{lunchOn ? `${lunch}부터는 금액이 쉬어요` : "점심에도 금액이 올라요"}</span>
+        <span className="flex flex-wrap items-baseline gap-x-2">
+          점심 1시간 빼기
+          <span className="text-sm text-muted">{lunchOn ? `${lunch}부터는 금액이 쉬어요` : "점심에도 금액이 올라요"}</span>
+        </span>
       </label>
 
       <details className="group border-y border-line">

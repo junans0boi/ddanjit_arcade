@@ -214,7 +214,7 @@ test("근무 밖의 점심은 빼지 않고, 걸친 만큼만 뺀다", () => {
 });
 
 test("점심 빼기가 없던 때의 저장값은 빼지 않는 것으로 읽는다", () => {
-  const { lunch: _lunch, ...old } = day;
+  const old = { monthly: 3_000_000, start: "09:00", end: "18:00", workDays: 20, offDays: [0, 6] };
   assert.deepEqual(parseSaved(old), day);
   assert.deepEqual(parseSaved({ ...old, lunch: "12:00" }), lunchDay);
   assert.equal(parseSaved({ ...old, lunch: "noon" })?.lunch, null);
